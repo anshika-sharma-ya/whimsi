@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Know Me Test
 
 A friendship / couple test game. A creator answers questions about themselves, shares a link, and friends or partners guess their answers. Everyone gets a score tier; the creator gets a private dashboard with a leaderboard and per-question stats.
@@ -40,3 +41,6 @@ public/         index.html, styles.css, app.js (single-page app)
 - Shareable result image cards.
 - Swap the in-memory rate limiter for a shared store if you run more than one instance.
 - Add a maintained profanity list or a moderation API.
+=======
+# whimsi-quiz
+>>>>>>> 1a162afbaf226150c621e474e4258dd44ecc30c4
