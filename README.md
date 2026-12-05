@@ -42,5 +42,4 @@ public/         index.html, styles.css, app.js (single-page app)
 - Swap the in-memory rate limiter for a shared store if you run more than one instance.
 - Add a maintained profanity list or a moderation API.
 =======
-# whimsi-quiz
->>>>>>> 1a162afbaf226150c621e474e4258dd44ecc30c4
+
