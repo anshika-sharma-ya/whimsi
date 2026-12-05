@@ -1,0 +1,13 @@
+{
+  "name": "know-me-test",
+  "version": "0.1.0",
+  "description": "Friendship and couple test game: answer about yourself, share a link, see who knows you best.",
+  "private": true,
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=22.5"
+  }
+}
