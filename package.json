@@ -1,0 +1,13 @@
+{
+  "name": "whimsi",
+  "version": "0.1.0",
+  "description": "Whimsi: friendship and couple test game with analytics and AI-built round 2 questions.",
+  "private": true,
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=22.13"
+  }
+}

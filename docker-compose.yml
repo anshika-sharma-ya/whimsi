@@ -1,0 +1,18 @@
+# docker compose up -d --build
+# Put a reverse proxy with HTTPS in front (see DEPLOY.md) and set TRUST_PROXY to "1" once you have one.
+services:
+  whimsi:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      TRUST_PROXY: "0"                      # "1" only when a proxy you control sits in front
+      RETENTION_DAYS: "365"                 # delete tests with no activity for this long; "0" keeps everything
+      CONTACT_EMAIL: ""                     # shown on the privacy page
+      ANTHROPIC_API_KEY: "${ANTHROPIC_API_KEY:-}"   # optional: Claude-written Round 2 questions
+    volumes:
+      - whimsi-data:/data
+    restart: unless-stopped
+
+volumes:
+  whimsi-data:
