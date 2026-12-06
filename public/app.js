@@ -1,10 +1,16 @@
 'use strict';
 
+<<<<<<< HEAD
 // Whimsi single-page app. All user-supplied text goes in with textContent only.
 // No emoji anywhere: decoration comes from the drawn stickers in stickers.js.
 
 const app = document.getElementById('app');
 const { sticker } = window.WhimsiStickers;
+=======
+// Single-page app. All user-supplied text is inserted with textContent only.
+
+const app = document.getElementById('app');
+>>>>>>> 498634393467c4a6e8ff12620418dc4eb677462d
 
 // ---------- tiny helpers ----------
 
@@ -27,6 +33,7 @@ function h(tag, props, ...kids) {
   return el;
 }
 
+<<<<<<< HEAD
 // A drawn sticker inline (size: '', 'sm', 'lg') or as absolutely-placed decoration.
 const stk = (name, size, extra) => h('span', { class: 'sticker-inline' + (size ? ' ' + size : '') + (extra ? ' ' + extra : ''), 'aria-hidden': 'true' }, sticker(name));
 const deco = (name, pos) => h('span', { class: 'deco ' + pos, 'aria-hidden': 'true' }, sticker(name));
@@ -37,6 +44,8 @@ function bar(percent, tone, label) {
   return h('div', { class: 'bar' + (tone ? ' ' + tone : ''), role: 'img', 'aria-label': label || `${percent}%` }, fill);
 }
 
+=======
+>>>>>>> 498634393467c4a6e8ff12620418dc4eb677462d
 function toast(msg, isError) {
   const box = document.getElementById('toasts');
   const t = h('div', { class: 'toast' + (isError ? ' err' : '') }, msg);
@@ -73,7 +82,11 @@ const store = {
 async function copyText(text) {
   try {
     await navigator.clipboard.writeText(text);
+<<<<<<< HEAD
     toast('Copied');
+=======
+    toast('Copied! 💌');
+>>>>>>> 498634393467c4a6e8ff12620418dc4eb677462d
   } catch {
     toast('Copy failed. Select the text and copy it manually.', true);
   }
@@ -89,6 +102,7 @@ function shuffle(arr) {
 }
 
 const origin = () => location.origin;
+<<<<<<< HEAD
 const modeName = (m) => (m === 'couple' ? 'couple' : 'friendship');
 
 function loading(text) {
@@ -97,6 +111,11 @@ function loading(text) {
 
 function focusMain() {
   app.focus({ preventScroll: true });
+=======
+
+function loading(text) {
+  app.replaceChildren(h('div', { class: 'loading' }, text || 'loading something cute...'));
+>>>>>>> 498634393467c4a6e8ff12620418dc4eb677462d
 }
 
 // ---------- routing ----------
@@ -120,26 +139,40 @@ async function render() {
   let m;
   try {
     if (pathname === '/') return renderHome();
+<<<<<<< HEAD
     if (pathname === '/create') return await renderCreate(searchParams.get('mode'), searchParams.get('versus'));
     if (pathname === '/privacy') return await renderPrivacy();
     if ((m = pathname.match(/^\/t\/([a-z0-9]{8})\/?$/))) return await renderPlay(m[1]);
     if ((m = pathname.match(/^\/r\/([\w-]+)\/?$/))) return await renderResult(m[1]);
     if ((m = pathname.match(/^\/d\/([\w-]+)\/round2\/?$/))) return await renderRound2(m[1]);
+=======
+    if (pathname === '/create') return renderCreate(searchParams.get('mode'));
+    if ((m = pathname.match(/^\/t\/([a-z0-9]{8})\/?$/))) return await renderPlay(m[1]);
+    if ((m = pathname.match(/^\/r\/([\w-]+)\/?$/))) return await renderResult(m[1]);
+>>>>>>> 498634393467c4a6e8ff12620418dc4eb677462d
     if ((m = pathname.match(/^\/d\/([\w-]+)\/?$/))) return await renderDashboard(m[1]);
     renderMessage('Page not found', 'That link went on an adventure and never came back.');
   } catch (err) {
     renderMessage('Oops', err.message);
   }
+<<<<<<< HEAD
+=======
+  app.focus({ preventScroll: true });
+>>>>>>> 498634393467c4a6e8ff12620418dc4eb677462d
 }
 
 function renderMessage(title, text) {
   app.replaceChildren(
     h('section', { class: 'section center' },
+<<<<<<< HEAD
       stk('cloud', 'lg'),
+=======
+>>>>>>> 498634393467c4a6e8ff12620418dc4eb677462d
       h('h2', {}, title),
       h('p', { class: 'muted' }, text),
       h('a', { class: 'btn primary', href: '/', 'data-link': true }, 'Back home'))
   );
+<<<<<<< HEAD
   focusMain();
 }
 
@@ -161,6 +194,29 @@ function renderHome() {
       h('p', { class: 'hand' }, 'the little game for your favourite people'),
       h('h1', {}, 'how well do you ', h('em', {}, 'really'), ' know me?'),
       h('p', { class: 'lede' }, 'Answer a few questions about yourself, send the link, and watch your friend or partner take their best guess.'),
+=======
+}
+
+// ---------- home ----------
+
+function renderHome() {
+  const marquee = ['take the test', 'share the link', 'see who wins', 'know your people'];
+  const strip = [];
+  for (let i = 0; i < 8; i++) marquee.forEach((t) => strip.push(h('span', {}, t + ' ✦')));
+
+  const saved = store.get('knowme_tests', []);
+
+  app.replaceChildren(
+    h('section', { class: 'hero' },
+      h('span', { class: 'sticker s1', 'aria-hidden': 'true' }, '💌'),
+      h('span', { class: 'sticker s2', 'aria-hidden': 'true' }, '☎️'),
+      h('span', { class: 'sticker s3', 'aria-hidden': 'true' }, '🍓'),
+      h('span', { class: 'sticker s4', 'aria-hidden': 'true' }, '⭐'),
+      h('p', { class: 'hand' }, 'the little game for your favourite people'),
+      h('h1', {}, 'how well do you ', h('em', {}, 'really'), ' know me?'),
+      h('p', { class: 'lede' },
+        'Answer a few questions about yourself, send the link, and watch your friend or partner take their best guess.'),
+>>>>>>> 498634393467c4a6e8ff12620418dc4eb677462d
       h('div', { class: 'row center' },
         h('a', { class: 'btn primary', href: '/create?mode=friend', 'data-link': true }, 'Friendship test'),
         h('a', { class: 'btn sun', href: '/create?mode=couple', 'data-link': true }, 'Couple test'))
@@ -168,6 +224,7 @@ function renderHome() {
     h('div', { class: 'marquee', 'aria-hidden': 'true' }, h('div', { class: 'marquee-track' }, strip)),
 
     h('section', { class: 'section' },
+<<<<<<< HEAD
       h('h2', { class: 'center' }, 'four steps, zero sign-ups'),
       h('div', { class: 'grid four' },
         stepCard('1', 'Answer about you', 'Pick from the starter questions or write your own. About ten is perfect.', 'smiley', 'teal'),
@@ -213,13 +270,43 @@ async function loadLab(el) {
 function stepCard(n, title, text, stickerName, tone) {
   return h('div', { class: 'card ' + tone },
     h('div', { class: 'step-top' }, h('span', { class: 'step-num' }, n), stk(stickerName)),
+=======
+      h('h2', { class: 'center' }, 'three steps, zero sign-ups'),
+      h('div', { class: 'grid three' },
+        stepCard('1', 'Answer about you', 'Pick from our starter questions or write your own. About ten is perfect.'),
+        stepCard('2', 'Share your link', 'Send it on WhatsApp, Instagram, anywhere. No accounts on either side.'),
+        stepCard('3', 'See who wins', 'Get a score tier, a cute breakdown, and a private leaderboard of everyone who tried.'))
+    ),
+
+    saved.length
+      ? h('section', { class: 'section' },
+          h('h2', {}, 'your tests'),
+          h('div', { class: 'grid two' },
+            saved.slice(0, 6).map((t) =>
+              h('a', { class: 'card pink', href: '/d/' + t.token, 'data-link': true, style: 'text-decoration:none' },
+                h('span', { class: 'pill pink' }, t.mode === 'couple' ? 'couple' : 'friendship'),
+                h('h3', {}, t.title || 'My test'),
+                h('p', { class: 'muted' }, 'Open dashboard →')))))
+      : null
+  );
+  app.focus({ preventScroll: true });
+}
+
+function stepCard(n, title, text) {
+  return h('div', { class: 'card ' + (n === '2' ? 'pink tilt-r' : n === '1' ? 'teal tilt-l' : 'lav') },
+    h('div', { class: 'step-num' }, n),
+>>>>>>> 498634393467c4a6e8ff12620418dc4eb677462d
     h('h3', {}, title),
     h('p', { class: 'muted' }, text));
 }
 
 // ---------- answer widgets (shared by creator and guesser) ----------
 
+<<<<<<< HEAD
 // Calls onChange(value) whenever the answer changes (null means unanswered).
+=======
+// Returns {el, get(), set(v)}. onChange fires when the value changes.
+>>>>>>> 498634393467c4a6e8ff12620418dc4eb677462d
 function answerWidget(q, initial, onChange) {
   let value = initial == null ? null : initial;
 
@@ -239,7 +326,11 @@ function answerWidget(q, initial, onChange) {
   }
 
   if (q.type === 'text') {
+<<<<<<< HEAD
     const input = h('input', { type: 'text', maxlength: '60', placeholder: 'Type a short answer', value: value || '', autocomplete: 'off', 'aria-label': 'Short answer' });
+=======
+    const input = h('input', { type: 'text', maxlength: '60', placeholder: 'Type a short answer', value: value || '', autocomplete: 'off' });
+>>>>>>> 498634393467c4a6e8ff12620418dc4eb677462d
     input.addEventListener('input', () => { value = input.value.trim() ? input.value : null; onChange(value); });
     return h('div', {}, input, h('p', { class: 'hint' }, 'Keep it short. Close matches count; otherwise the creator decides.'));
   }
@@ -254,14 +345,19 @@ function answerWidget(q, initial, onChange) {
     });
     return btn;
   });
+<<<<<<< HEAD
   const many = options.length > 3;
   return h('div', { class: 'chips' + (many ? ' stacked cols' : ''), role: 'group' }, chips);
+=======
+  return h('div', { class: 'chips' + (options.length > 3 ? ' stack' : ''), role: 'group' }, chips);
+>>>>>>> 498634393467c4a6e8ff12620418dc4eb677462d
 }
 
 const TYPE_LABEL = { mc: 'multiple choice', tot: 'this or that', tf: 'true or false', slider: 'scale 1 to 10', text: 'short answer' };
 
 // ---------- create flow ----------
 
+<<<<<<< HEAD
 // The server suggests a default set that favours well-balanced questions; fall back to a random ten.
 function defaultItems(questions, defaults) {
   const byId = new Map(questions.map((b) => [b.id, b]));
@@ -290,10 +386,16 @@ async function renderCreate(modeParam, versusToken) {
     });
     return;
   }
+=======
+let createState = null;
+
+async function renderCreate(modeParam) {
+>>>>>>> 498634393467c4a6e8ff12620418dc4eb677462d
   const mode = modeParam === 'couple' || modeParam === 'friend' ? modeParam : null;
   if (!mode) {
     app.replaceChildren(
       h('section', { class: 'section center' },
+<<<<<<< HEAD
         h('p', { class: 'hand' }, 'step one'),
         h('h2', {}, 'what kind of test?'),
         h('div', { class: 'grid two' },
@@ -336,11 +438,46 @@ function openBuilder(cfg) {
     s.name = nameInput.value;
     list.querySelectorAll('.qcard-title').forEach((t, i) => { if (s.items[i]) t.textContent = `${i + 1}. ${shown(s.items[i])}`; });
   });
+=======
+        h('h2', {}, 'what kind of test?'),
+        h('div', { class: 'grid two' },
+          modeCard('friend', '🫶', 'Friendship test', 'How well do your friends know you?', 'teal'),
+          modeCard('couple', '💘', 'Couple test', 'Do they know your love language?', 'pink')))
+    );
+    app.focus({ preventScroll: true });
+    return;
+  }
+
+  loading();
+  const { questions } = await api('/api/bank?mode=' + mode);
+  const bank = questions;
+  const savedName = store.get('knowme_name', '');
+
+  createState = {
+    mode,
+    bank,
+    name: savedName,
+    items: shuffle(bank).slice(0, 10).map((b) => ({ ...b, answer: null })),
+  };
+  drawBuilder();
+}
+
+function modeCard(mode, emoji, title, text, tone) {
+  return h('a', { class: 'card mode-card ' + tone, href: '/create?mode=' + mode, 'data-link': true, style: 'text-decoration:none' },
+    h('div', { class: 'mode-emoji' }, emoji), h('h3', {}, title), h('p', { class: 'muted' }, text));
+}
+
+function drawBuilder() {
+  const s = createState;
+  const nameInput = h('input', { type: 'text', maxlength: '24', placeholder: 'Your first name', value: s.name, autocomplete: 'given-name', id: 'creator-name' });
+  nameInput.addEventListener('input', () => { s.name = nameInput.value; });
+>>>>>>> 498634393467c4a6e8ff12620418dc4eb677462d
 
   const list = h('div', { id: 'qlist' });
   const counter = h('span', { class: 'muted' });
   const errBox = h('div', { class: 'error', role: 'alert' });
 
+<<<<<<< HEAD
   const updateCounter = () => {
     const answered = s.items.filter((i) => i.answer != null).length;
     counter.textContent = `${answered} of ${s.items.length} answered`;
@@ -348,11 +485,18 @@ function openBuilder(cfg) {
   const refresh = () => {
     list.replaceChildren(...s.items.map((it, i) => questionCard(it, i)));
     updateCounter();
+=======
+  const refresh = () => {
+    list.replaceChildren(...s.items.map((it, i) => questionCard(it, i)));
+    const answered = s.items.filter((i) => i.answer != null).length;
+    counter.textContent = `${answered} of ${s.items.length} answered`;
+>>>>>>> 498634393467c4a6e8ff12620418dc4eb677462d
   };
 
   function questionCard(it, i) {
     const card = h('div', { class: 'card qcard' + (it.answer != null ? ' done' : '') });
     const tools = h('div', { class: 'qcard-tools' });
+<<<<<<< HEAD
     if (s.allowStarter && !it.custom) {
       tools.append(h('button', { class: 'btn small ghost', type: 'button', onclick: () => swap(i) }, 'Swap'));
     }
@@ -366,6 +510,17 @@ function openBuilder(cfg) {
             ? h('span', { class: 'pill ' + (it.stats.label === 'tricky' ? 'pink' : it.stats.label === 'easy' ? '' : 'sun'), title: `${it.stats.guesses} guesses across all Whimsi tests` }, `${it.stats.label} · ${it.stats.rightPercent}% guess it`)
             : null,
           h('h3', { class: 'qcard-title overflow-safe' }, `${i + 1}. ${shown(it)}`)),
+=======
+    if (!it.custom) {
+      tools.append(h('button', { class: 'btn small ghost', type: 'button', title: 'Swap for a different question', onclick: () => swap(i) }, '🔄 swap'));
+    }
+    tools.append(h('button', { class: 'btn small ghost', type: 'button', title: 'Remove this question', onclick: () => remove(i), 'aria-label': 'Remove question ' + (i + 1) }, '✕'));
+    card.append(
+      h('div', { class: 'qcard-top' },
+        h('div', {},
+          h('span', { class: 'pill ' + (it.custom ? 'sun' : '') }, (it.custom ? 'your own · ' : '') + TYPE_LABEL[it.type]),
+          h('h3', { class: 'qcard-title' }, `${i + 1}. ${it.custom ? it.ask : it.ask}`)),
+>>>>>>> 498634393467c4a6e8ff12620418dc4eb677462d
         tools),
       answerWidget(it, it.answer, (v) => {
         it.answer = v;
@@ -376,6 +531,14 @@ function openBuilder(cfg) {
     return card;
   }
 
+<<<<<<< HEAD
+=======
+  function updateCounter() {
+    const answered = s.items.filter((i) => i.answer != null).length;
+    counter.textContent = `${answered} of ${s.items.length} answered`;
+  }
+
+>>>>>>> 498634393467c4a6e8ff12620418dc4eb677462d
   function swap(i) {
     const used = new Set(s.items.map((x) => x.id));
     const pool = s.bank.filter((b) => !used.has(b.id));
@@ -394,7 +557,11 @@ function openBuilder(cfg) {
     if (s.items.length >= 15) return toast('15 questions is the max.', true);
     const used = new Set(s.items.map((x) => x.id));
     const pool = s.bank.filter((b) => !used.has(b.id));
+<<<<<<< HEAD
     if (!pool.length) return toast('You have used every starter question.');
+=======
+    if (!pool.length) return toast('You have used every starter question!');
+>>>>>>> 498634393467c4a6e8ff12620418dc4eb677462d
     s.items.push({ ...pool[Math.floor(Math.random() * pool.length)], answer: null });
     refresh();
   }
@@ -412,8 +579,11 @@ function openBuilder(cfg) {
     const payload = {
       mode: s.mode,
       creatorName: name,
+<<<<<<< HEAD
       parentToken: s.parentToken || undefined,
       versusToken: s.versusToken || undefined,
+=======
+>>>>>>> 498634393467c4a6e8ff12620418dc4eb677462d
       questions: s.items.map((it) =>
         it.custom
           ? { type: it.type, text: it.ask, options: it.options, answer: it.answer }
@@ -422,6 +592,7 @@ function openBuilder(cfg) {
     submitBtn.disabled = true;
     try {
       const out = await api('/api/tests', { body: payload });
+<<<<<<< HEAD
       store.set('whimsi_name', name);
       const saved = store.get('whimsi_tests', []);
       saved.unshift({
@@ -429,6 +600,12 @@ function openBuilder(cfg) {
         title: `${name}'s ${modeName(s.mode)} test`,
       });
       store.set('whimsi_tests', saved.slice(0, 20));
+=======
+      store.set('knowme_name', name);
+      const saved = store.get('knowme_tests', []);
+      saved.unshift({ token: out.adminToken, slug: out.slug, mode: s.mode, title: `${name}'s ${s.mode === 'couple' ? 'couple' : 'friendship'} test` });
+      store.set('knowme_tests', saved.slice(0, 20));
+>>>>>>> 498634393467c4a6e8ff12620418dc4eb677462d
       renderShare(out, name, s.mode);
     } catch (err) {
       errBox.textContent = err.message;
@@ -436,6 +613,7 @@ function openBuilder(cfg) {
     }
   }
 
+<<<<<<< HEAD
   const submitBtn = h('button', { class: 'btn primary', type: 'button', onclick: submit }, isRound2 ? 'Create round 2' : 'Create my test');
 
   const regenBtn = s.regenerate
@@ -444,17 +622,25 @@ function openBuilder(cfg) {
         try { await s.regenerate(); } catch (e) { toast(e.message, true); regenBtn.disabled = false; }
       } }, 'Get new suggestions')
     : null;
+=======
+  const submitBtn = h('button', { class: 'btn primary', type: 'button', onclick: submit }, 'Create my test ✨');
+>>>>>>> 498634393467c4a6e8ff12620418dc4eb677462d
 
   const customPanel = buildCustomPanel((q) => {
     if (s.items.length >= 15) { toast('15 questions is the max.', true); return false; }
     s.items.push(q);
     refresh();
+<<<<<<< HEAD
     toast('Question added');
+=======
+    toast('Added your question!');
+>>>>>>> 498634393467c4a6e8ff12620418dc4eb677462d
     return true;
   });
 
   app.replaceChildren(
     h('section', { class: 'section' },
+<<<<<<< HEAD
       h('span', { class: 'pill ' + (s.mode === 'couple' ? 'pink' : '') }, modeName(s.mode) + ' test'),
       isRound2 ? h('span', { class: 'pill sun' }, 'round ' + s.round) : null,
       h('h2', {}, isRound2 ? 'build round ' : 'build your ', h('em', {}, isRound2 ? String(s.round) : 'test')),
@@ -482,6 +668,25 @@ function openBuilder(cfg) {
   );
   refresh();
   focusMain();
+=======
+      h('span', { class: 'pill ' + (s.mode === 'couple' ? 'pink' : '') }, s.mode === 'couple' ? 'couple test' : 'friendship test'),
+      h('h2', {}, 'build your ', h('em', {}, 'test')),
+      h('p', { class: 'muted' }, 'Answer each question about yourself. Later, your person guesses what you picked.'),
+      h('div', { class: 'card teal' },
+        h('label', { class: 'field', for: 'creator-name' }, 'Your name'), nameInput),
+      h('div', { class: 'builder-head' },
+        h('h3', {}, 'Questions'),
+        h('div', { class: 'row' }, counter, h('button', { class: 'btn small', type: 'button', onclick: addStarter }, '+ starter question'))),
+      list,
+      customPanel,
+      h('div', { class: 'sticky-bar' },
+        h('div', {}, h('span', { class: 'muted' }, 'Private until you share the link.'), errBox),
+        submitBtn)
+    )
+  );
+  refresh();
+  app.focus({ preventScroll: true });
+>>>>>>> 498634393467c4a6e8ff12620418dc4eb677462d
 }
 
 function buildCustomPanel(onAdd) {
@@ -491,16 +696,27 @@ function buildCustomPanel(onAdd) {
     h('option', { value: 'tf' }, 'True or false'),
     h('option', { value: 'slider' }, 'Scale 1 to 10'),
     h('option', { value: 'text' }, 'Short answer'));
+<<<<<<< HEAD
   const text = h('input', { type: 'text', id: 'c-text', maxlength: '140', placeholder: "What's my go-to karaoke song?", autocomplete: 'off' });
   const opts = h('textarea', { id: 'c-opts', placeholder: 'One option per line\nPizza\nSushi\nTacos' });
   const hint = h('p', { class: 'hint' }, '2 to 5 options, one per line.');
   const optsWrap = h('div', {}, h('label', { class: 'field', for: 'c-opts' }, 'Answer options'), opts, hint);
+=======
+  const text = h('input', { type: 'text', id: 'c-text', maxlength: '140', placeholder: "e.g. What's my go-to karaoke song?", autocomplete: 'off' });
+  const opts = h('textarea', { id: 'c-opts', placeholder: 'One option per line\nPizza\nSushi\nTacos' });
+  const optsWrap = h('div', {}, h('label', { class: 'field', for: 'c-opts' }, 'Answer options'), opts,
+    h('p', { class: 'hint', id: 'c-opts-hint' }, '2 to 5 options, one per line.'));
+>>>>>>> 498634393467c4a6e8ff12620418dc4eb677462d
   const err = h('div', { class: 'error', role: 'alert' });
 
   const syncType = () => {
     const t = typeSel.value;
     optsWrap.hidden = !(t === 'mc' || t === 'tot');
+<<<<<<< HEAD
     hint.textContent = t === 'tot' ? 'Exactly 2 options, one per line.' : '2 to 5 options, one per line.';
+=======
+    optsWrap.querySelector('#c-opts-hint').textContent = t === 'tot' ? 'Exactly 2 options, one per line.' : '2 to 5 options, one per line.';
+>>>>>>> 498634393467c4a6e8ff12620418dc4eb677462d
   };
   typeSel.addEventListener('change', syncType);
   syncType();
@@ -523,6 +739,7 @@ function buildCustomPanel(onAdd) {
     if (ok) { text.value = ''; opts.value = ''; }
   });
 
+<<<<<<< HEAD
   return h('details', { class: 'card lav custom-panel' },
     h('summary', {}, 'Write your own question'),
     h('p', { class: 'muted' }, 'Write it the way your guesser will read it, like "What is Riya\'s dream job?". You can use {name} and we fill in your name.'),
@@ -532,6 +749,17 @@ function buildCustomPanel(onAdd) {
       optsWrap, err,
       h('p', { class: 'hint' }, 'No links, phone numbers or rude words please. Every question is checked.'),
       add));
+=======
+  return h('details', { class: 'card lav custom-panel section' },
+    h('summary', {}, '✍️ write your own question'),
+    h('p', { class: 'muted' }, 'Write it the way your guesser will read it, like "What is Riya\'s dream job?". You can use {name} and we will fill in your name.'),
+    h('div', { class: 'grid two' },
+      h('div', {}, h('label', { class: 'field', for: 'c-type' }, 'Type'), typeSel),
+      h('div', {}, h('label', { class: 'field', for: 'c-text' }, 'Question'), text)),
+    optsWrap, err,
+    h('p', { class: 'hint' }, 'No links, phone numbers or rude words please. We check every question.'),
+    add);
+>>>>>>> 498634393467c4a6e8ff12620418dc4eb677462d
 }
 
 // ---------- share screen ----------
@@ -539,12 +767,23 @@ function buildCustomPanel(onAdd) {
 function renderShare(out, name, mode) {
   const shareUrl = `${origin()}/t/${out.slug}`;
   const dashUrl = `${origin()}/d/${out.adminToken}`;
+<<<<<<< HEAD
   const msg = `Think you know me? Take my Whimsi ${modeName(mode)} test${out.round > 1 ? ' (round ' + out.round + ')' : ''}: ${shareUrl}`;
 
   const shareBtn = h('button', { class: 'btn primary', type: 'button' }, 'Share');
   shareBtn.addEventListener('click', async () => {
     if (navigator.share) {
       try { await navigator.share({ title: 'Whimsi', text: msg }); } catch { /* cancelled */ }
+=======
+  const msg = mode === 'couple'
+    ? `Think you know me? Take my couple test 💘 ${shareUrl}`
+    : `Think you know me? Take my friendship test 🫶 ${shareUrl}`;
+
+  const shareBtn = h('button', { class: 'btn primary', type: 'button' }, 'Share…');
+  shareBtn.addEventListener('click', async () => {
+    if (navigator.share) {
+      try { await navigator.share({ title: 'Know me test', text: msg }); } catch { /* cancelled */ }
+>>>>>>> 498634393467c4a6e8ff12620418dc4eb677462d
     } else {
       copyText(msg);
     }
@@ -552,6 +791,7 @@ function renderShare(out, name, mode) {
 
   app.replaceChildren(
     h('section', { class: 'section center' },
+<<<<<<< HEAD
       stk('star', 'lg'),
       h('h2', {}, 'your test is ', h('em', {}, 'live')),
       h('p', { class: 'muted' }, `Send this link to the people who think they know you, ${name}.`),
@@ -576,6 +816,31 @@ function renderShare(out, name, mode) {
   );
   window.scrollTo(0, 0);
   focusMain();
+=======
+      h('div', { class: 'tier-emoji' }, '🎉'),
+      h('h2', {}, 'your test is ', h('em', {}, 'live')),
+      h('p', { class: 'muted' }, `Send this link to the people who think they know you, ${name}.`),
+      h('div', { class: 'card teal', style: 'text-align:left' },
+        h('label', { class: 'field', for: 'share-url' }, 'Share link (public)'),
+        h('div', { class: 'copy-row' },
+          h('input', { type: 'text', id: 'share-url', readonly: true, value: shareUrl }),
+          h('button', { class: 'btn', type: 'button', onclick: () => copyText(shareUrl) }, 'Copy')),
+        h('div', { class: 'row', style: 'margin-top:14px' },
+          shareBtn,
+          h('a', { class: 'btn lime', href: 'https://wa.me/?text=' + encodeURIComponent(msg), target: '_blank', rel: 'noopener noreferrer' }, 'WhatsApp'),
+          h('a', { class: 'btn', href: '/t/' + out.slug, 'data-link': true }, 'Preview test'))),
+      h('div', { class: 'card pink section', style: 'text-align:left' },
+        h('label', { class: 'field', for: 'dash-url' }, 'Your private dashboard link'),
+        h('p', { class: 'muted' }, 'There are no accounts, so this link is the only way back to your results. Save it and keep it to yourself. (We also remember it in this browser.)'),
+        h('div', { class: 'copy-row' },
+          h('input', { type: 'text', id: 'dash-url', readonly: true, value: dashUrl }),
+          h('button', { class: 'btn', type: 'button', onclick: () => copyText(dashUrl) }, 'Copy')),
+        h('div', { class: 'row', style: 'margin-top:14px' },
+          h('a', { class: 'btn sun', href: '/d/' + out.adminToken, 'data-link': true }, 'Open dashboard'))))
+  );
+  window.scrollTo(0, 0);
+  app.focus({ preventScroll: true });
+>>>>>>> 498634393467c4a6e8ff12620418dc4eb677462d
 }
 
 // ---------- guesser flow ----------
@@ -588,21 +853,30 @@ async function renderPlay(slug) {
   const answers = new Map();
   let index = -1;
 
+<<<<<<< HEAD
   // In a head-to-head reply the opponent is expected to play under the name used on the first test.
   const nameInput = h('input', { type: 'text', maxlength: '24', placeholder: 'Your first name', value: test.versus ? test.versus.opponentName : store.get('whimsi_guesser', ''), autocomplete: 'given-name', id: 'guesser-name' });
+=======
+  const nameInput = h('input', { type: 'text', maxlength: '24', placeholder: 'Your first name', value: store.get('knowme_guesser', ''), autocomplete: 'given-name', id: 'guesser-name' });
+>>>>>>> 498634393467c4a6e8ff12620418dc4eb677462d
 
   function intro() {
     const err = h('div', { class: 'error', role: 'alert' });
     const go = () => {
       const g = nameInput.value.trim();
       if (!g) { err.textContent = 'Tell us your name first.'; nameInput.focus(); return; }
+<<<<<<< HEAD
       store.set('whimsi_guesser', g);
+=======
+      store.set('knowme_guesser', g);
+>>>>>>> 498634393467c4a6e8ff12620418dc4eb677462d
       index = 0;
       draw();
     };
     nameInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') go(); });
     app.replaceChildren(
       h('section', { class: 'hero' },
+<<<<<<< HEAD
         deco(isCouple ? 'heart' : 'smiley', 'd1'), deco('sparkle', 'd2'), deco('bubble', 'd3'), deco('star', 'd4'), deco('flower', 'd5'), deco('cloud', 'd6'),
         h('p', { class: 'hand' }, `${test.questions.length} questions, about 2 minutes`),
         test.round > 1 ? h('p', {}, h('span', { class: 'pill sun' }, 'round ' + test.round)) : null,
@@ -619,6 +893,19 @@ async function renderPlay(slug) {
             h('button', { class: 'btn primary wide', type: 'button', onclick: go }, "Let's go"))))
     );
     focusMain();
+=======
+        h('span', { class: 'sticker s1', 'aria-hidden': 'true' }, isCouple ? '💘' : '🫶'),
+        h('span', { class: 'sticker s2', 'aria-hidden': 'true' }, '✨'),
+        h('p', { class: 'hand' }, `${test.questions.length} questions · about 2 minutes`),
+        h('h1', {}, 'how well do you know ', h('em', {}, name), '?'),
+        h('p', { class: 'lede' }, `${name} answered these about themselves. Guess what they picked and see your score.`),
+        h('div', { class: 'card teal', style: 'max-width:420px;margin:0 auto;text-align:left;position:relative;z-index:2' },
+          h('label', { class: 'field', for: 'guesser-name' }, 'Your name'), nameInput, err,
+          h('div', { class: 'row', style: 'margin-top:14px' },
+            h('button', { class: 'btn primary', type: 'button', onclick: go }, "Let's go →"))))
+    );
+    app.focus({ preventScroll: true });
+>>>>>>> 498634393467c4a6e8ff12620418dc4eb677462d
   }
 
   function draw() {
@@ -627,8 +914,13 @@ async function renderPlay(slug) {
     const last = index === total - 1;
     let current = answers.has(q.id) ? answers.get(q.id) : null;
 
+<<<<<<< HEAD
     const next = h('button', { class: 'btn primary', type: 'button', disabled: current == null }, last ? 'See my score' : 'Next');
     const back = h('button', { class: 'btn ghost', type: 'button', disabled: index === 0 }, 'Back');
+=======
+    const next = h('button', { class: 'btn primary', type: 'button', disabled: current == null }, last ? 'See my score ✨' : 'Next →');
+    const back = h('button', { class: 'btn ghost', type: 'button', disabled: index === 0 }, '← Back');
+>>>>>>> 498634393467c4a6e8ff12620418dc4eb677462d
     const err = h('div', { class: 'error', role: 'alert' });
 
     const widget = answerWidget(q, current, (v) => {
@@ -657,6 +949,7 @@ async function renderPlay(slug) {
       }
     });
 
+<<<<<<< HEAD
     const progressFill = h('div');
     progressFill.style.width = `${((index + 1) / total) * 100}%`;
 
@@ -672,6 +965,21 @@ async function renderPlay(slug) {
     );
     window.scrollTo(0, 0);
     focusMain();
+=======
+    app.replaceChildren(
+      h('section', { class: 'section' },
+        h('p', { class: 'hand' }, `question ${index + 1} of ${total}`),
+        h('div', { class: 'progress', role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': String(total), 'aria-valuenow': String(index + 1) },
+          h('div')),
+        h('h2', { class: 'play-q' }, q.text),
+        h('div', { class: 'card' }, widget),
+        err,
+        h('div', { class: 'row', style: 'margin-top:20px;justify-content:space-between' }, back, next))
+    );
+    app.querySelector('.progress > div').style.width = `${((index + 1) / total) * 100}%`;
+    window.scrollTo(0, 0);
+    app.focus({ preventScroll: true });
+>>>>>>> 498634393467c4a6e8ff12620418dc4eb677462d
   }
 
   intro();
@@ -683,11 +991,16 @@ async function renderResult(token) {
   loading('counting your points...');
   const r = await api('/api/r/' + token);
   const link = `${origin()}/t/${r.shareSlug}`;
+<<<<<<< HEAD
   const msg = `I scored ${r.score}/${r.total} on ${r.creatorName}'s Whimsi ${modeName(r.mode)} test: ${r.tier.title}. Try it: ${link}`;
+=======
+  const msg = `I scored ${r.score}/${r.total} on ${r.creatorName}'s ${r.mode === 'couple' ? 'couple' : 'friendship'} test: ${r.tier.title} ${r.tier.emoji}. Try it: ${link}`;
+>>>>>>> 498634393467c4a6e8ff12620418dc4eb677462d
 
   const shareBtn = h('button', { class: 'btn primary', type: 'button' }, 'Share my score');
   shareBtn.addEventListener('click', async () => {
     if (navigator.share) {
+<<<<<<< HEAD
       try { await navigator.share({ title: 'My Whimsi score', text: msg }); } catch { /* cancelled */ }
     } else copyText(msg);
   });
@@ -787,17 +1100,61 @@ function replyCard(r, token) {
         h('h3', {}, 'Your turn'),
         h('p', { class: 'muted' }, `Make your own test so ${r.creatorName} can guess you back. Whimsi then shows who knows whom better.`))),
     h('a', { class: 'btn primary wide', href: `/create?mode=${r.mode}&versus=${token}`, 'data-link': true }, 'Reply with my test'));
+=======
+      try { await navigator.share({ title: 'My score', text: msg }); } catch { /* cancelled */ }
+    } else copyText(msg);
+  });
+
+  app.replaceChildren(
+    h('section', { class: 'section center' },
+      h('p', { class: 'hand' }, `${r.guesserName}, you took ${r.creatorName}'s test`),
+      h('span', { class: 'tier-emoji' }, r.tier.emoji),
+      h('h1', {}, r.tier.title),
+      h('div', { class: 'score-badge' },
+        h('div', { class: 'num' }, `${r.score}/${r.total}`),
+        h('div', { class: 'muted' }, `${r.tier.percent}% right`)),
+      h('p', { class: 'lede' }, r.tier.blurb),
+      r.pending
+        ? h('p', { class: 'muted' }, `${r.pending} short answer${r.pending > 1 ? 's are' : ' is'} waiting for ${r.creatorName} to judge. Your score may go up!`)
+        : null,
+      h('div', { class: 'row center' },
+        shareBtn,
+        h('a', { class: 'btn lime', href: '/create?mode=' + r.mode, 'data-link': true }, 'Make my own test'))),
+    h('section', { class: 'section' },
+      h('h2', {}, 'the receipts'),
+      h('ul', { class: 'breakdown' },
+        r.breakdown.map((b) =>
+          h('li', { class: b.status },
+            h('span', { class: 'mark', 'aria-hidden': 'true' }, b.status === 'right' ? '✅' : b.status === 'wrong' ? '❌' : '⏳'),
+            h('div', {},
+              h('div', { class: 'qt' }, b.text),
+              h('div', { class: 'ans' },
+                `You said: ${b.yourAnswer}`,
+                b.status === 'wrong' ? ` · ${r.creatorName} picked: ${b.correctAnswer}` : '',
+                b.status === 'pending' ? ' · waiting for the creator' : ''),
+              b.status === 'wrong' && b.type === 'slider' ? h('div', { class: 'ans' }, 'Within 1 point counts as right.') : null)))))
+  );
+  window.scrollTo(0, 0);
+  app.focus({ preventScroll: true });
+>>>>>>> 498634393467c4a6e8ff12620418dc4eb677462d
 }
 
 // ---------- dashboard ----------
 
+<<<<<<< HEAD
 const INSIGHT_STICKER = { hard: 'magnifier', easy: 'star', mixup: 'bubble', topics: 'flower' };
 
+=======
+>>>>>>> 498634393467c4a6e8ff12620418dc4eb677462d
 async function renderDashboard(token) {
   loading('opening your dashboard...');
   const d = await api('/api/d/' + token);
   const shareUrl = `${origin()}/t/${d.shareSlug}`;
   const pct = (n, t) => (t ? Math.round((n / t) * 100) : 0);
+<<<<<<< HEAD
+=======
+
+>>>>>>> 498634393467c4a6e8ff12620418dc4eb677462d
   const reload = async () => { await renderDashboard(token); };
 
   const grade = async (answerId, correct) => {
@@ -807,6 +1164,7 @@ async function renderDashboard(token) {
     } catch (e) { toast(e.message, true); }
   };
 
+<<<<<<< HEAD
   // ----- left column: people -----
   const colA = [];
 
@@ -876,6 +1234,58 @@ async function renderDashboard(token) {
   if (d.pendingReview.length) {
     colA.push(
       h('div', {},
+=======
+  const sections = [];
+
+  sections.push(
+    h('section', { class: 'section' },
+      h('span', { class: 'pill ' + (d.mode === 'couple' ? 'pink' : '') }, d.mode === 'couple' ? 'couple test' : 'friendship test'),
+      h('h2', {}, `${d.creatorName}'s `, h('em', {}, 'dashboard')),
+      h('div', { class: 'card teal' },
+        h('label', { class: 'field', for: 'dash-share' }, 'Share link'),
+        h('div', { class: 'copy-row' },
+          h('input', { type: 'text', id: 'dash-share', readonly: true, value: shareUrl }),
+          h('button', { class: 'btn', type: 'button', onclick: () => copyText(shareUrl) }, 'Copy'),
+          h('button', { class: 'btn lime', type: 'button', onclick: reload }, '🔄 Refresh')),
+        h('p', { class: 'hint' }, 'This page is private. Anyone with this page link can see your results, so do not share it.')))
+  );
+
+  if (!d.guesserCount) {
+    sections.push(h('section', { class: 'section card center' },
+      h('div', { class: 'tier-emoji' }, '🦗'),
+      h('h3', {}, 'No guesses yet'),
+      h('p', { class: 'muted' }, 'Send your link to someone. Results show up here.')));
+    app.replaceChildren(...sections);
+    app.focus({ preventScroll: true });
+    return;
+  }
+
+  if (d.winner) {
+    sections.push(
+      h('section', { class: 'section' },
+        h('div', { class: 'card winner' },
+          h('div', { class: 'crown' }, '👑'),
+          h('p', { class: 'hand' }, 'knows you best'),
+          h('h2', {}, d.winner.name),
+          h('p', {}, `${d.winner.score}/${d.winner.total} · ${d.winner.tier.title} ${d.winner.tier.emoji}`)))
+    );
+  }
+
+  sections.push(
+    h('section', { class: 'section' },
+      h('h2', {}, `leaderboard (${d.guesserCount})`),
+      h('ol', { class: 'board' },
+        d.leaderboard.map((g) =>
+          h('li', {},
+            h('span', { class: 'rank' }, String(g.rank)),
+            h('div', {}, h('strong', {}, g.name), h('div', { class: 'muted' }, `${g.tier.title} ${g.tier.emoji}${g.pending ? ` · ${g.pending} pending` : ''}`)),
+            h('strong', {}, `${g.score}/${g.total}`)))))
+  );
+
+  if (d.pendingReview.length) {
+    sections.push(
+      h('section', { class: 'section' },
+>>>>>>> 498634393467c4a6e8ff12620418dc4eb677462d
         h('h2', {}, 'needs your ruling'),
         h('p', { class: 'muted' }, 'These short answers were not an obvious match. You decide.'),
         d.pendingReview.map((p) =>
@@ -883,6 +1293,7 @@ async function renderDashboard(token) {
             h('div', { class: 'muted' }, `${p.guesser} on: ${p.question}`),
             h('div', {}, h('strong', {}, `Their answer: ${p.given}`), `  ·  yours: ${p.correctAnswer}`),
             h('div', { class: 'row', style: 'margin-top:10px' },
+<<<<<<< HEAD
               h('button', { class: 'btn small lime', type: 'button', onclick: () => grade(p.answerId, true) }, 'Count it'),
               h('button', { class: 'btn small', type: 'button', onclick: () => grade(p.answerId, false) }, 'Not a match')))))
     );
@@ -1085,6 +1496,35 @@ async function renderPrivacy() {
         section('Questions?',
           cfg.contactEmail ? ['Write to ', h('a', { href: 'mailto:' + cfg.contactEmail }, cfg.contactEmail), '.'] : 'Contact the person who runs this site.'))));
   focusMain();
+=======
+              h('button', { class: 'btn small lime', type: 'button', onclick: () => grade(p.answerId, true) }, 'Count it ✅'),
+              h('button', { class: 'btn small', type: 'button', onclick: () => grade(p.answerId, false) }, 'Nope ❌')))))
+    );
+  }
+
+  const stats = d.questionStats.slice().sort((a, b) => pct(a.right, a.attempts) - pct(b.right, b.attempts));
+  sections.push(
+    h('section', { class: 'section' },
+      h('h2', {}, 'question by question'),
+      h('p', { class: 'muted' }, 'Sorted from hardest to easiest. See which parts of you stay mysterious.'),
+      h('div', { class: 'card' },
+        stats.map((s) => {
+          const p = pct(s.right, s.attempts);
+          return h('div', { class: 'stat-q' },
+            h('strong', {}, s.text),
+            h('div', { class: 'bar', role: 'img', 'aria-label': `${p}% got this right` }, h('div')),
+            h('div', { class: 'muted' },
+              `${s.right} of ${s.attempts} got it · you picked "${s.correctAnswer}"`,
+              s.topWrong ? ` · most common miss: "${s.topWrong.answer}" (${s.topWrong.count})` : ''));
+        })))
+  );
+
+  app.replaceChildren(...sections);
+  // widths set via CSSOM so the strict CSP (no inline style attributes) stays intact
+  const bars = app.querySelectorAll('.stat-q .bar > div');
+  stats.forEach((s, i) => { bars[i].style.width = pct(s.right, s.attempts) + '%'; });
+  app.focus({ preventScroll: true });
+>>>>>>> 498634393467c4a6e8ff12620418dc4eb677462d
 }
 
 render();

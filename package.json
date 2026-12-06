@@ -1,13 +1,23 @@
 {
+<<<<<<< HEAD
   "name": "whimsi",
   "version": "0.1.0",
   "description": "Whimsi: friendship and couple test game with analytics and AI-built round 2 questions.",
+=======
+  "name": "know-me-test",
+  "version": "0.1.0",
+  "description": "Friendship and couple test game: answer about yourself, share a link, see who knows you best.",
+>>>>>>> 498634393467c4a6e8ff12620418dc4eb677462d
   "private": true,
   "main": "server.js",
   "scripts": {
     "start": "node server.js"
   },
   "engines": {
+<<<<<<< HEAD
     "node": ">=22.13"
+=======
+    "node": ">=22.5"
+>>>>>>> 498634393467c4a6e8ff12620418dc4eb677462d
   }
 }
