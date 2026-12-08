@@ -882,14 +882,24 @@ const SECURITY_HEADERS = {
   'Cross-Origin-Resource-Policy': 'same-origin',
 };
 
+// Only the public homepage may be framed, and only by the owner's portfolio site (it shows Whimsi in a live preview window).
+// Every other page, including test, result and dashboard links, keeps frame-ancestors 'none'.
+const PORTFOLIO_ORIGINS = 'https://ansy-portfolio.vercel.app https://anshika-portfolio-eosin.vercel.app';
+const HOMEPAGE_EMBED_HEADERS = {
+  'X-Frame-Options': null,
+  'Content-Security-Policy': SECURITY_HEADERS['Content-Security-Policy'].replace("frame-ancestors 'none'", `frame-ancestors 'self' ${PORTFOLIO_ORIGINS}`),
+};
+
 function send(res, status, body, headers = {}) {
   const isJson = typeof body !== 'string' && !Buffer.isBuffer(body);
   const payload = isJson ? JSON.stringify(body) : body;
-  res.writeHead(status, {
+  const all = {
     ...SECURITY_HEADERS,
     ...(isJson ? { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' } : {}),
     ...headers,
-  });
+  };
+  for (const k of Object.keys(all)) if (all[k] == null) delete all[k];
+  res.writeHead(status, all);
   res.end(payload);
 }
 
@@ -943,7 +953,7 @@ function serveStatic(req, res, pathname) {
   fs.readFile(filePath, (err, data) => {
     if (err) return send(res, 404, 'Not found', { 'Content-Type': 'text/plain' });
     const type = MIME[path.extname(filePath)] || 'application/octet-stream';
-    send(res, 200, data, { 'Content-Type': type, 'Cache-Control': 'no-cache' });
+    send(res, 200, data, { 'Content-Type': type, 'Cache-Control': 'no-cache', ...(pathname === '/' ? HOMEPAGE_EMBED_HEADERS : {}) });
   });
 }
 

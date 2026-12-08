@@ -13,6 +13,13 @@ async function call(method, path, body) {
 (async () => {
   assert.equal((await call('GET', '/healthz')).json, 'ok');
   for (const p of ['/', '/app.js', '/styles.css', '/privacy', '/t/abcdefgh']) assert.equal((await call('GET', p)).status, 200, p);
+  // Only the homepage may be framed, and only by the portfolio; test links stay unframeable.
+  const home = await fetch(B + '/');
+  assert.match(home.headers.get('content-security-policy'), /frame-ancestors 'self' https:\/\/ansy-portfolio\.vercel\.app/);
+  assert.equal(home.headers.get('x-frame-options'), null);
+  const deep = await fetch(B + '/t/abcdefgh');
+  assert.equal(deep.headers.get('x-frame-options'), 'DENY');
+  assert.match(deep.headers.get('content-security-policy'), /frame-ancestors 'none'/);
 
   const bank = (await call('GET', '/api/bank?mode=friend')).json;
   assert.ok(bank.questions.length > 10 && bank.defaults.length === 10);
