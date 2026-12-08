@@ -133,8 +133,10 @@ p { margin: 0 0 1em; }
 
 /* ----- hero ----- */
 .hero { position: relative; text-align: center; padding: 44px 8px 36px; }
-.hero > *:not(.deco) { position: relative; z-index: 2; pointer-events: none; }
-.hero a, .hero button { pointer-events: auto; } /* text blocks span the full width, so let taps through to the stickers */
+.hero > *:not(.deco) { position: relative; z-index: 2; }
+/* full-width text lines let taps through to the stickers; cards (with inputs) and links keep their taps */
+.hero > :is(p, h1, .row) { pointer-events: none; }
+.hero a, .hero button, .hero input, .hero label { pointer-events: auto; }
 .hero .lede { max-width: 540px; margin: 0 auto 24px; }
 
 .marquee {
