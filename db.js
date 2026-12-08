@@ -13,7 +13,8 @@ types.setTypeParser(1700, Number);
 let pool = null;
 function getPool() {
   if (pool) return pool;
-  const connectionString = process.env.DATABASE_URL || process.env.POSTGRES_URL;
+  // Neon's URL says sslmode=require; pg already treats that as verify-full but logs a warning on every cold start, so say verify-full outright.
+  const connectionString = (process.env.DATABASE_URL || process.env.POSTGRES_URL || '').replace(/([?&]sslmode=)(prefer|require|verify-ca)\b/, '$1verify-full');
   if (!connectionString) throw new Error('Set DATABASE_URL (a Postgres connection string) to run Whimsi.');
   const local = /@(localhost|127\.0\.0\.1)[:/]/.test(connectionString);
   pool = new Pool({ connectionString, max: 5, idleTimeoutMillis: 10e3, ssl: local ? false : { rejectUnauthorized: true } });
