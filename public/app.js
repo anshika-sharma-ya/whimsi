@@ -1187,5 +1187,5 @@ async function renderPrivacy() {
   focusMain();
 }
 
-if (BMC_USERNAME) document.querySelector('.footer p').append(' ', supportLink('Buy me a coffee'));
+if (BMC_USERNAME) document.querySelector('.topbar').append(supportLink('Buy me a coffee'));
 render();
