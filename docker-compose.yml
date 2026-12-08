@@ -6,12 +6,22 @@ services:
     ports:
       - "3000:3000"
     environment:
+      DATABASE_URL: "postgres://whimsi:whimsi@db:5432/whimsi"
       TRUST_PROXY: "0"                      # "1" only when a proxy you control sits in front
       RETENTION_DAYS: "365"                 # delete tests with no activity for this long; "0" keeps everything
       CONTACT_EMAIL: ""                     # shown on the privacy page
       ANTHROPIC_API_KEY: "${ANTHROPIC_API_KEY:-}"   # optional: Claude-written Round 2 questions
+    depends_on:
+      - db
+    restart: unless-stopped
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: whimsi
+      POSTGRES_PASSWORD: whimsi
+      POSTGRES_DB: whimsi
     volumes:
-      - whimsi-data:/data
+      - whimsi-data:/var/lib/postgresql/data
     restart: unless-stopped
 
 volumes:
