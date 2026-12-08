@@ -44,7 +44,7 @@ function h(tag, props, ...kids) {
 // A drawn sticker inline (size: '', 'sm', 'lg') or as absolutely-placed decoration.
 const stk = (name, size, extra) => h('span', { class: 'sticker-inline' + (size ? ' ' + size : '') + (extra ? ' ' + extra : ''), 'aria-hidden': 'true' }, sticker(name));
 // Buy Me a Coffee username. Empty hides every support link.
-const BMC_USERNAME = '';
+const BMC_USERNAME = 'ansyy';
 const supportLink = (label) => BMC_USERNAME
   ? h('a', { class: 'btn support', href: 'https://buymeacoffee.com/' + encodeURIComponent(BMC_USERNAME), target: '_blank', rel: 'noopener' }, stk('heart'), label)
   : null;
