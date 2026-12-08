@@ -155,8 +155,7 @@ function renderHome() {
   const saved = store.get('whimsi_tests', []);
   const lab = h('section', { class: 'section', hidden: true }); // filled in only when there is enough anonymous data
 
-  app.replaceChildren(
-    h('section', { class: 'hero' },
+  const hero = h('section', { class: 'hero' },
       deco('envelope', 'd1'), deco('phone', 'd2'), deco('strawberry', 'd3'), deco('star', 'd4'), deco('flower', 'd5'), deco('heart', 'd6'),
       h('p', { class: 'hand' }, 'the little game for your favourite people'),
       h('h1', {}, 'how well do you ', h('em', {}, 'really'), ' know me?'),
@@ -164,7 +163,11 @@ function renderHome() {
       h('div', { class: 'row center' },
         h('a', { class: 'btn primary', href: '/create?mode=friend', 'data-link': true }, 'Friendship test'),
         h('a', { class: 'btn sun', href: '/create?mode=couple', 'data-link': true }, 'Couple test'))
-    ),
+  );
+  liven(hero);
+
+  app.replaceChildren(
+    hero,
     h('div', { class: 'marquee', 'aria-hidden': 'true' }, h('div', { class: 'marquee-track' }, strip)),
 
     h('section', { class: 'section' },
@@ -192,6 +195,39 @@ function renderHome() {
   );
   focusMain();
   loadLab(lab);
+}
+
+// Hero stickers drift with the pointer and pop (with a little sparkle burst) when tapped. Purely decorative.
+function liven(hero) {
+  const decos = [...hero.querySelectorAll('.deco')];
+  decos.forEach((d, i) => d.style.setProperty('--enter-delay', i * 90 + 'ms'));
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  hero.addEventListener('pointermove', (e) => {
+    const r = hero.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width - 0.5;
+    const y = (e.clientY - r.top) / r.height - 0.5;
+    decos.forEach((d, i) => {
+      const depth = 10 + (i % 3) * 8; // px of drift, so stickers sit at different "distances"
+      d.style.setProperty('--px', (-x * depth).toFixed(1) + 'px');
+      d.style.setProperty('--py', (-y * depth).toFixed(1) + 'px');
+    });
+  });
+  hero.addEventListener('pointerleave', () => decos.forEach((d) => { d.style.setProperty('--px', '0px'); d.style.setProperty('--py', '0px'); }));
+  decos.forEach((d) => d.addEventListener('click', () => {
+    d.classList.remove('boop');
+    void d.offsetWidth; // restart the animation on repeat taps
+    d.classList.add('boop');
+    for (let k = 0; k < 6; k++) {
+      const bit = h('span', { class: 'burst', 'aria-hidden': 'true' }, sticker(k % 2 ? 'sparkle' : 'star'));
+      const angle = (k / 6) * Math.PI * 2 + Math.random() * 0.6;
+      bit.style.setProperty('--bx', Math.cos(angle) * 60 + 'px');
+      bit.style.setProperty('--by', Math.sin(angle) * 60 + 'px');
+      bit.style.left = d.offsetLeft + d.offsetWidth / 2 + 'px';
+      bit.style.top = d.offsetTop + d.offsetHeight / 2 + 'px';
+      bit.addEventListener('animationend', () => bit.remove());
+      hero.append(bit);
+    }
+  }));
 }
 
 // "Whimsi lab": anonymous totals about the starter questions, shown only once enough people have played.
