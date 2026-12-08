@@ -2,11 +2,11 @@
 
 A friendship / couple test game. A creator answers questions about themselves and shares a link; friends or partners guess their answers. Everyone gets a score tier, and the creator gets a private dashboard with a leaderboard, analytics and a Round 2 built from how people did. Two people can also go head to head and find out who knows whom better.
 
-No accounts. No npm dependencies. Needs **Node 22.13+** (uses the built-in `node:sqlite`). Works on phone, tablet and laptop. No emoji anywhere: all decoration is drawn SVG stickers (`public/stickers.js`).
+No accounts. One npm dependency (`pg`). Needs **Node 22** and a Postgres database (`DATABASE_URL`). Works on phone, tablet and laptop. No emoji anywhere: all decoration is drawn SVG stickers (`public/stickers.js`).
 
 ```bash
-npm start                              # http://localhost:3000
-PORT=8080 npm start                    # custom port
+npm install
+DATABASE_URL=postgres://... npm start  # http://localhost:3000
 ANTHROPIC_API_KEY=sk-... npm start     # Claude-written Round 2 questions
 ```
 
@@ -38,11 +38,13 @@ Putting it online (Docker, HTTPS, backups, checklist): see **DEPLOY.md**.
 
 ## Settings
 
-`PORT`, `DB_PATH`, `TRUST_PROXY`, `RETENTION_DAYS`, `CONTACT_EMAIL`, `ANTHROPIC_API_KEY`, `ANTHROPIC_MODEL`. Details in DEPLOY.md.
+`PORT`, `DATABASE_URL`, `TRUST_PROXY`, `RETENTION_DAYS`, `CONTACT_EMAIL`, `ANTHROPIC_API_KEY`, `ANTHROPIC_MODEL`. Details in DEPLOY.md.
 
 ## Files
 
 ```
+db.js            Postgres connection, schema, query helpers
+api/index.js     Vercel entry point (same handler as npm start)
 server.js        API, scoring, analytics, duels, Round 2, stats, retention, static hosting
 questions.js     starter question bank
 moderation.js    content checks for user-written and AI-written text
@@ -60,3 +62,4 @@ All user text is rendered with `textContent`; strict CSP (no inline scripts or s
 - The word filter is small.
 - The in-memory rate limiter resets on restart and does not span instances.
 - The Docker files have not been built in the development environment.
+- On Vercel each instance has its own in-memory rate limits.

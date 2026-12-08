@@ -1,10 +1,11 @@
 'use strict';
 
-// Whimsi server: zero dependencies (node:http + node:sqlite).
+// Whimsi server: node:http plus Postgres (the `pg` package), so it runs on Vercel or any Node host.
 // No accounts: a test has a public share slug and a private dashboard token.
 //
 // Optional env:
-//   PORT, DB_PATH
+//   PORT
+//   DATABASE_URL        Postgres connection string (required; Neon on Vercel sets it)
 //   ANTHROPIC_API_KEY   enables Claude-written Round 2 questions (falls back to the question bank without it)
 //   ANTHROPIC_MODEL     default claude-sonnet-5-5
 //   ANTHROPIC_API_URL   default https://api.anthropic.com/v1/messages (override for testing)
@@ -16,12 +17,11 @@ const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
-const { DatabaseSync } = require('node:sqlite');
+const { prepare, transaction } = require('./db');
 const { BANK, BANK_BY_ID } = require('./questions');
 const { cleanText, checkText } = require('./moderation');
 
 const PORT = Number(process.env.PORT) || 3000;
-const DB_PATH = process.env.DB_PATH || path.join(__dirname, 'data', 'whimsi.db');
 const PUBLIC_DIR = path.join(__dirname, 'public');
 const ANTHROPIC_MODEL = process.env.ANTHROPIC_MODEL || 'claude-sonnet-5-5';
 const ANTHROPIC_API_URL = process.env.ANTHROPIC_API_URL || 'https://api.anthropic.com/v1/messages';
@@ -29,90 +29,36 @@ const RETENTION_DAYS = process.env.RETENTION_DAYS === undefined ? 365 : Math.max
 const TRUST_PROXY = process.env.TRUST_PROXY === '1';
 const CONTACT_EMAIL = (process.env.CONTACT_EMAIL || '').trim().slice(0, 120);
 
-if (DB_PATH !== ':memory:') fs.mkdirSync(path.dirname(DB_PATH), { recursive: true });
-const db = new DatabaseSync(DB_PATH);
-db.exec(`
-  PRAGMA journal_mode = WAL;
-  PRAGMA foreign_keys = ON;
-  CREATE TABLE IF NOT EXISTS tests (
-    id INTEGER PRIMARY KEY,
-    slug TEXT UNIQUE NOT NULL,
-    admin_token TEXT UNIQUE NOT NULL,
-    creator_name TEXT NOT NULL,
-    mode TEXT NOT NULL,
-    created_at INTEGER NOT NULL,
-    parent_id INTEGER REFERENCES tests(id) ON DELETE SET NULL,
-    round INTEGER NOT NULL DEFAULT 1,
-    versus_attempt_id INTEGER REFERENCES attempts(id) ON DELETE SET NULL
-  );
-  CREATE TABLE IF NOT EXISTS questions (
-    id INTEGER PRIMARY KEY,
-    test_id INTEGER NOT NULL REFERENCES tests(id) ON DELETE CASCADE,
-    position INTEGER NOT NULL,
-    type TEXT NOT NULL,
-    text TEXT NOT NULL,
-    options TEXT,
-    correct_answer TEXT NOT NULL,
-    bank_id TEXT,
-    tag TEXT
-  );
-  CREATE TABLE IF NOT EXISTS attempts (
-    id INTEGER PRIMARY KEY,
-    token TEXT UNIQUE NOT NULL,
-    test_id INTEGER NOT NULL REFERENCES tests(id) ON DELETE CASCADE,
-    guesser_name TEXT NOT NULL,
-    created_at INTEGER NOT NULL
-  );
-  CREATE TABLE IF NOT EXISTS answers (
-    id INTEGER PRIMARY KEY,
-    attempt_id INTEGER NOT NULL REFERENCES attempts(id) ON DELETE CASCADE,
-    question_id INTEGER NOT NULL REFERENCES questions(id) ON DELETE CASCADE,
-    given TEXT NOT NULL,
-    is_correct INTEGER            -- 1 right, 0 wrong, NULL = waiting for the creator (short text)
-  );
-  CREATE INDEX IF NOT EXISTS idx_questions_test ON questions(test_id, position);
-  CREATE INDEX IF NOT EXISTS idx_attempts_test ON attempts(test_id);
-  CREATE INDEX IF NOT EXISTS idx_answers_attempt ON answers(attempt_id);
-`);
-
-// Migration for databases created before Round 2 existed.
-{
-  const cols = db.prepare('PRAGMA table_info(tests)').all().map((c) => c.name);
-  if (!cols.includes('parent_id')) db.exec('ALTER TABLE tests ADD COLUMN parent_id INTEGER');
-  if (!cols.includes('round')) db.exec('ALTER TABLE tests ADD COLUMN round INTEGER NOT NULL DEFAULT 1');
-  if (!cols.includes('versus_attempt_id')) db.exec('ALTER TABLE tests ADD COLUMN versus_attempt_id INTEGER REFERENCES attempts(id) ON DELETE SET NULL');
-}
-
 const q = {
-  insertTest: db.prepare('INSERT INTO tests (slug, admin_token, creator_name, mode, created_at, parent_id, round, versus_attempt_id) VALUES (?,?,?,?,?,?,?,?)'),
-  attemptById: db.prepare('SELECT * FROM attempts WHERE id = ?'),
-  questionCount: db.prepare('SELECT COUNT(*) AS n FROM questions WHERE test_id = ?'),
-  repliesTo: db.prepare('SELECT t.* FROM tests t JOIN attempts a ON a.id = t.versus_attempt_id WHERE a.test_id = ? ORDER BY t.created_at'),
-  deleteTest: db.prepare('DELETE FROM tests WHERE id = ?'),
-  bankAgg: db.prepare(
+  insertTest: prepare('INSERT INTO tests (slug, admin_token, creator_name, mode, created_at, parent_id, round, versus_attempt_id) VALUES (?,?,?,?,?,?,?,?) RETURNING id'),
+  attemptById: prepare('SELECT * FROM attempts WHERE id = ?'),
+  questionCount: prepare('SELECT COUNT(*) AS n FROM questions WHERE test_id = ?'),
+  repliesTo: prepare('SELECT t.* FROM tests t JOIN attempts a ON a.id = t.versus_attempt_id WHERE a.test_id = ? ORDER BY t.created_at'),
+  deleteTest: prepare('DELETE FROM tests WHERE id = ?'),
+  bankAgg: prepare(
     `SELECT q.bank_id AS id,
-            SUM(CASE WHEN a.is_correct = 1 THEN 1 ELSE 0 END) AS right,
+            SUM(CASE WHEN a.is_correct = 1 THEN 1 ELSE 0 END) AS "right",
             SUM(CASE WHEN a.is_correct IS NOT NULL THEN 1 ELSE 0 END) AS resolved
        FROM questions q LEFT JOIN answers a ON a.question_id = q.id
       WHERE q.bank_id IS NOT NULL GROUP BY q.bank_id`
   ),
-  insertQuestion: db.prepare('INSERT INTO questions (test_id, position, type, text, options, correct_answer, bank_id, tag) VALUES (?,?,?,?,?,?,?,?)'),
-  testBySlug: db.prepare('SELECT * FROM tests WHERE slug = ?'),
-  testByToken: db.prepare('SELECT * FROM tests WHERE admin_token = ?'),
-  testById: db.prepare('SELECT * FROM tests WHERE id = ?'),
-  questions: db.prepare('SELECT * FROM questions WHERE test_id = ? ORDER BY position'),
-  insertAttempt: db.prepare('INSERT INTO attempts (token, test_id, guesser_name, created_at) VALUES (?,?,?,?)'),
-  insertAnswer: db.prepare('INSERT INTO answers (attempt_id, question_id, given, is_correct) VALUES (?,?,?,?)'),
-  attemptByToken: db.prepare('SELECT * FROM attempts WHERE token = ?'),
-  attemptsForTest: db.prepare('SELECT * FROM attempts WHERE test_id = ? ORDER BY created_at, id'),
-  answersForAttempt: db.prepare('SELECT * FROM answers WHERE attempt_id = ?'),
-  answersForTest: db.prepare(
+  insertQuestion: prepare('INSERT INTO questions (test_id, position, type, text, options, correct_answer, bank_id, tag) VALUES (?,?,?,?,?,?,?,?)'),
+  testBySlug: prepare('SELECT * FROM tests WHERE slug = ?'),
+  testByToken: prepare('SELECT * FROM tests WHERE admin_token = ?'),
+  testById: prepare('SELECT * FROM tests WHERE id = ?'),
+  questions: prepare('SELECT * FROM questions WHERE test_id = ? ORDER BY position'),
+  insertAttempt: prepare('INSERT INTO attempts (token, test_id, guesser_name, created_at) VALUES (?,?,?,?) RETURNING id'),
+  insertAnswer: prepare('INSERT INTO answers (attempt_id, question_id, given, is_correct) VALUES (?,?,?,?)'),
+  attemptByToken: prepare('SELECT * FROM attempts WHERE token = ?'),
+  attemptsForTest: prepare('SELECT * FROM attempts WHERE test_id = ? ORDER BY created_at, id'),
+  answersForAttempt: prepare('SELECT * FROM answers WHERE attempt_id = ?'),
+  answersForTest: prepare(
     'SELECT a.* FROM answers a JOIN attempts t ON t.id = a.attempt_id WHERE t.test_id = ?'
   ),
-  answerForTest: db.prepare(
+  answerForTest: prepare(
     'SELECT a.id FROM answers a JOIN attempts t ON t.id = a.attempt_id WHERE a.id = ? AND t.test_id = ?'
   ),
-  setCorrect: db.prepare('UPDATE answers SET is_correct = ? WHERE id = ?'),
+  setCorrect: prepare('UPDATE answers SET is_correct = ? WHERE id = ?'),
 };
 
 // ---------- helpers ----------
@@ -163,10 +109,11 @@ const STATS_MIN = 8; // guesses needed before a question's stats are shown or us
 const STATS_TTL_MS = Number(process.env.STATS_TTL_MS) || 60e3;
 let statsCache = { at: 0, map: new Map() };
 
-function bankStats() {
-  if (Date.now() - statsCache.at < STATS_TTL_MS) return statsCache.map;
+// Called at the start of each API request; the sync helpers below read the cached map.
+async function refreshBankStats() {
+  if (Date.now() - statsCache.at < STATS_TTL_MS) return;
   const map = new Map();
-  for (const r of q.bankAgg.all()) {
+  for (const r of (await q.bankAgg.all())) {
     const resolved = Number(r.resolved || 0);
     const right = Number(r.right || 0);
     const rate = (right + 5) / (resolved + 10); // smoothed toward 50%
@@ -174,8 +121,8 @@ function bankStats() {
     map.set(r.id, { resolved, right, fun, rightPercent: resolved ? Math.round((right / resolved) * 100) : null, enough: resolved >= STATS_MIN });
   }
   statsCache = { at: Date.now(), map };
-  return map;
 }
+const bankStats = () => statsCache.map;
 const funWeight = (st) => (st && st.enough ? 0.4 + 1.2 * st.fun : 1.0);
 function publicStats(st) {
   if (!st || !st.enough) return null;
@@ -311,7 +258,7 @@ function validateQuestionInput(item, creatorName, index) {
   return { type, text, options, answer, bankId, tag };
 }
 
-function createTest(body) {
+async function createTest(body) {
   const mode = String(body.mode || '');
   if (!MODES.includes(mode)) throw bad('Pick friendship or couple mode.');
   const creatorName = cleanText(body.creatorName);
@@ -323,7 +270,7 @@ function createTest(body) {
 
   let parent = null;
   if (body.parentToken) {
-    parent = q.testByToken.get(String(body.parentToken));
+    parent = (await q.testByToken.get(String(body.parentToken)));
     if (!parent) throw bad('The earlier round could not be found.');
     if (parent.mode !== mode) throw bad('Round 2 must use the same mode as round 1.');
   }
@@ -331,9 +278,9 @@ function createTest(body) {
   // Two-way mode: this test is a reply to the test that the named attempt took.
   let versusAttemptId = null;
   if (body.versusToken && !parent) {
-    const att = q.attemptByToken.get(String(body.versusToken));
+    const att = (await q.attemptByToken.get(String(body.versusToken)));
     if (!att) throw bad('The test you are replying to could not be found.');
-    const original = q.testById.get(att.test_id);
+    const original = (await q.testById.get(att.test_id));
     if (!original || original.mode !== mode) throw bad('A reply must use the same mode as the original test.');
     versusAttemptId = att.id;
   }
@@ -349,18 +296,12 @@ function createTest(body) {
   const slug = makeSlug();
   const adminToken = makeToken();
   const round = parent ? Math.min(parent.round + 1, 99) : 1;
-  db.exec('BEGIN');
-  try {
-    const info = q.insertTest.run(slug, adminToken, creatorName, mode, Date.now(), parent ? parent.id : null, round, versusAttemptId);
-    const testId = Number(info.lastInsertRowid);
-    validated.forEach((v, i) => {
-      q.insertQuestion.run(testId, i, v.type, v.text, v.options ? JSON.stringify(v.options) : null, v.answer, v.bankId, v.tag);
-    });
-    db.exec('COMMIT');
-  } catch (e) {
-    db.exec('ROLLBACK');
-    throw e;
-  }
+  await transaction(async (c) => {
+    const { id: testId } = await q.insertTest.on(c).run(slug, adminToken, creatorName, mode, Date.now(), parent ? parent.id : null, round, versusAttemptId);
+    for (const [i, v] of validated.entries()) {
+      await q.insertQuestion.on(c).run(testId, i, v.type, v.text, v.options ? JSON.stringify(v.options) : null, v.answer, v.bankId, v.tag);
+    }
+  });
   return { slug, adminToken, round };
 }
 
@@ -374,14 +315,14 @@ const publicQuestion = (row) => ({
 });
 
 // Two-way mode: how well did this test's creator do on the test they are replying to?
-function versusInfo(test) {
+async function versusInfo(test) {
   if (!test.versus_attempt_id) return null;
-  const att = q.attemptById.get(test.versus_attempt_id);
+  const att = (await q.attemptById.get(test.versus_attempt_id));
   if (!att) return null;
-  const original = q.testById.get(att.test_id);
+  const original = (await q.testById.get(att.test_id));
   if (!original) return null;
-  const total = q.questionCount.get(original.id).n;
-  const rows = q.answersForAttempt.all(att.id);
+  const total = (await q.questionCount.get(original.id)).n;
+  const rows = (await q.answersForAttempt.all(att.id));
   const score = rows.filter((r) => r.is_correct === 1).length;
   const pending = rows.filter((r) => r.is_correct === null).length;
   return {
@@ -394,11 +335,11 @@ function versusInfo(test) {
   };
 }
 
-function getPublicTest(slug) {
-  const test = q.testBySlug.get(slug);
+async function getPublicTest(slug) {
+  const test = (await q.testBySlug.get(slug));
   if (!test) throw new HttpError(404, 'This test does not exist (or the link is mistyped).');
-  const questions = q.questions.all(test.id).map(publicQuestion);
-  const v = versusInfo(test);
+  const questions = (await q.questions.all(test.id)).map(publicQuestion);
+  const v = await versusInfo(test);
   return {
     creatorName: test.creator_name,
     mode: test.mode,
@@ -408,14 +349,14 @@ function getPublicTest(slug) {
   };
 }
 
-function submitAttempt(slug, body) {
-  const test = q.testBySlug.get(slug);
+async function submitAttempt(slug, body) {
+  const test = (await q.testBySlug.get(slug));
   if (!test) throw new HttpError(404, 'This test does not exist.');
   const guesserName = cleanText(body.guesserName);
   const nameErr = checkText(guesserName, { max: 24, min: 1, label: 'Your name' });
   if (nameErr) throw bad(nameErr);
 
-  const questions = q.questions.all(test.id);
+  const questions = (await q.questions.all(test.id));
   if (!Array.isArray(body.answers)) throw bad('No answers were sent.');
   const given = new Map();
   for (const a of body.answers) {
@@ -441,22 +382,16 @@ function submitAttempt(slug, body) {
   });
 
   const token = makeToken();
-  db.exec('BEGIN');
-  try {
-    const info = q.insertAttempt.run(token, test.id, guesserName, Date.now());
-    const attemptId = Number(info.lastInsertRowid);
-    for (const p of prepared) q.insertAnswer.run(attemptId, p.qu.id, p.value, p.correct);
-    db.exec('COMMIT');
-  } catch (e) {
-    db.exec('ROLLBACK');
-    throw e;
-  }
+  await transaction(async (c) => {
+    const { id: attemptId } = await q.insertAttempt.on(c).run(token, test.id, guesserName, Date.now());
+    for (const p of prepared) await q.insertAnswer.on(c).run(attemptId, p.qu.id, p.value, p.correct);
+  });
   return { token };
 }
 
-function buildResult(test, attempt) {
-  const questions = q.questions.all(test.id);
-  const answers = new Map(q.answersForAttempt.all(attempt.id).map((a) => [a.question_id, a]));
+async function buildResult(test, attempt) {
+  const questions = (await q.questions.all(test.id));
+  const answers = new Map((await q.answersForAttempt.all(attempt.id)).map((a) => [a.question_id, a]));
   let correct = 0;
   let pending = 0;
   const breakdown = questions.map((qu) => {
@@ -473,7 +408,7 @@ function buildResult(test, attempt) {
   });
   // Head to head: only when the attempter is the person the creator was replying to.
   let duel = null;
-  const v = versusInfo(test);
+  const v = await versusInfo(test);
   if (v && normName(attempt.guesser_name) === normName(v.opponentName)) {
     const youPercent = percentOf(correct, questions.length);
     duel = {
@@ -505,10 +440,10 @@ function buildResult(test, attempt) {
   };
 }
 
-function getAttemptResult(token) {
-  const attempt = q.attemptByToken.get(token);
+async function getAttemptResult(token) {
+  const attempt = (await q.attemptByToken.get(token));
   if (!attempt) throw new HttpError(404, 'Result not found.');
-  const test = q.testById.get(attempt.test_id);
+  const test = (await q.testById.get(attempt.test_id));
   return buildResult(test, attempt);
 }
 
@@ -585,12 +520,12 @@ function buildInsights({ mode, guesserCount, questionStats, topics }) {
   return out;
 }
 
-function getDashboard(adminToken) {
-  const test = q.testByToken.get(adminToken);
+async function getDashboard(adminToken) {
+  const test = (await q.testByToken.get(adminToken));
   if (!test) throw new HttpError(404, 'Dashboard not found. Check your private link.');
-  const questions = q.questions.all(test.id);
-  const attempts = q.attemptsForTest.all(test.id);
-  const allAnswers = q.answersForTest.all(test.id);
+  const questions = (await q.questions.all(test.id));
+  const attempts = (await q.attemptsForTest.all(test.id));
+  const allAnswers = (await q.answersForTest.all(test.id));
 
   const byAttempt = new Map();
   const byQuestion = new Map();
@@ -654,7 +589,7 @@ function getDashboard(adminToken) {
 
   // Two-way mode, seen by this test's creator.
   let duel = null;
-  const v = versusInfo(test);
+  const v = await versusInfo(test);
   if (v) {
     const idx = attempts.findIndex((a) => normName(a.guesser_name) === normName(v.opponentName));
     if (idx === -1) {
@@ -678,11 +613,14 @@ function getDashboard(adminToken) {
     }
   }
   // Tests that others made in reply to this one.
-  const replies = q.repliesTo.all(test.id).map((b) => ({
-    from: b.creator_name,
-    shareSlug: b.slug,
-    taken: q.attemptsForTest.all(b.id).some((a) => normName(a.guesser_name) === normName(test.creator_name)),
-  }));
+  const replies = [];
+  for (const b of await q.repliesTo.all(test.id)) {
+    replies.push({
+      from: b.creator_name,
+      shareSlug: b.slug,
+      taken: (await q.attemptsForTest.all(b.id)).some((a) => normName(a.guesser_name) === normName(test.creator_name)),
+    });
+  }
 
   return {
     creatorName: test.creator_name,
@@ -708,47 +646,46 @@ function getDashboard(adminToken) {
   };
 }
 
-function deleteTest(adminToken, body) {
-  const test = q.testByToken.get(adminToken);
+async function deleteTest(adminToken, body) {
+  const test = (await q.testByToken.get(adminToken));
   if (!test) throw new HttpError(404, 'Dashboard not found.');
   if (body.confirm !== true) throw bad('Please confirm the deletion.');
-  q.deleteTest.run(test.id); // questions, attempts and answers go with it (ON DELETE CASCADE)
+  (await q.deleteTest.run(test.id)); // questions, attempts and answers go with it (ON DELETE CASCADE)
   statsCache.at = 0;
   return { ok: true };
 }
 
-function purgeInactive() {
+async function purgeInactive() {
   if (!RETENTION_DAYS) return 0;
   const cutoff = Date.now() - RETENTION_DAYS * 86400e3;
-  const info = db
-    .prepare('DELETE FROM tests WHERE COALESCE((SELECT MAX(created_at) FROM attempts WHERE attempts.test_id = tests.id), tests.created_at) < ?')
+  const info = await prepare('DELETE FROM tests WHERE COALESCE((SELECT MAX(created_at) FROM attempts WHERE attempts.test_id = tests.id), tests.created_at) < ?')
     .run(cutoff);
   if (info.changes) statsCache.at = 0;
   return Number(info.changes);
 }
 
-function gradeAnswer(adminToken, body) {
-  const test = q.testByToken.get(adminToken);
+async function gradeAnswer(adminToken, body) {
+  const test = (await q.testByToken.get(adminToken));
   if (!test) throw new HttpError(404, 'Dashboard not found.');
   if (!Number.isInteger(body.answerId) || typeof body.correct !== 'boolean') throw bad('Invalid request.');
-  if (!q.answerForTest.get(body.answerId, test.id)) throw new HttpError(404, 'Answer not found.');
-  q.setCorrect.run(body.correct ? 1 : 0, body.answerId);
+  if (!(await q.answerForTest.get(body.answerId, test.id))) throw new HttpError(404, 'Answer not found.');
+  (await q.setCorrect.run(body.correct ? 1 : 0, body.answerId));
   return { ok: true };
 }
 
 // ---------- Round 2: new questions from how people did ----------
 
 // Everything already used by this test and the rounds before it.
-function usedInChain(test) {
+async function usedInChain(test) {
   const texts = new Set();
   const bankIds = new Set();
   let t = test;
   for (let i = 0; i < 20 && t; i++) {
-    for (const qu of q.questions.all(t.id)) {
+    for (const qu of (await q.questions.all(t.id))) {
       texts.add(qu.text.toLowerCase());
       if (qu.bank_id) bankIds.add(qu.bank_id);
     }
-    t = t.parent_id ? q.testById.get(t.parent_id) : null;
+    t = t.parent_id ? (await q.testById.get(t.parent_id)) : null;
   }
   return { texts, bankIds };
 }
@@ -831,12 +768,12 @@ async function askClaude(summary) {
 }
 
 async function suggestRound2(adminToken) {
-  const test = q.testByToken.get(adminToken);
+  const test = (await q.testByToken.get(adminToken));
   if (!test) throw new HttpError(404, 'Dashboard not found.');
-  const dash = getDashboard(adminToken);
+  const dash = await getDashboard(adminToken);
   if (!dash.canRound2) throw bad('Get at least one guesser first, then Whimsi can learn from the results.');
 
-  const used = usedInChain(test);
+  const used = await usedInChain(test);
   const weakTopics = dash.topics.slice(0, 3).map((t) => t.label);
   let questions = [];
   let source = 'bank';
@@ -1040,32 +977,32 @@ async function handleApi(req, res, pathname, ip) {
 
   if (method === 'POST' && pathname === '/api/tests') {
     rateLimit(ip, 'create', 20, 3600e3);
-    return send(res, 201, createTest(await readJson(req)));
+    return send(res, 201, await createTest(await readJson(req)));
   }
 
   if ((m = pathname.match(/^\/api\/t\/([a-z0-9]{8})$/)) && method === 'GET') {
-    return send(res, 200, getPublicTest(m[1]));
+    return send(res, 200, await getPublicTest(m[1]));
   }
 
   if ((m = pathname.match(/^\/api\/t\/([a-z0-9]{8})\/attempts$/)) && method === 'POST') {
     rateLimit(ip, 'attempt', 60, 3600e3);
-    return send(res, 201, submitAttempt(m[1], await readJson(req)));
+    return send(res, 201, await submitAttempt(m[1], await readJson(req)));
   }
 
   if ((m = pathname.match(/^\/api\/r\/([\w-]{20,})$/)) && method === 'GET') {
-    return send(res, 200, getAttemptResult(m[1]));
+    return send(res, 200, await getAttemptResult(m[1]));
   }
 
   if ((m = pathname.match(/^\/api\/d\/([\w-]{20,})$/)) && method === 'GET') {
-    return send(res, 200, getDashboard(m[1]));
+    return send(res, 200, await getDashboard(m[1]));
   }
 
   if ((m = pathname.match(/^\/api\/d\/([\w-]{20,})\/grade$/)) && method === 'POST') {
-    return send(res, 200, gradeAnswer(m[1], await readJson(req)));
+    return send(res, 200, await gradeAnswer(m[1], await readJson(req)));
   }
 
   if ((m = pathname.match(/^\/api\/d\/([\w-]{20,})\/delete$/)) && method === 'POST') {
-    return send(res, 200, deleteTest(m[1], await readJson(req)));
+    return send(res, 200, await deleteTest(m[1], await readJson(req)));
   }
 
   if ((m = pathname.match(/^\/api\/d\/([\w-]{20,})\/round2$/)) && method === 'POST') {
@@ -1076,7 +1013,17 @@ async function handleApi(req, res, pathname, ip) {
   throw new HttpError(404, 'Unknown endpoint.');
 }
 
-const server = http.createServer(async (req, res) => {
+// Retention runs at most every six hours per running instance, on the back of normal traffic.
+let lastPurge = 0;
+function maybePurge() {
+  if (Date.now() - lastPurge < 6 * 3600e3) return;
+  lastPurge = Date.now();
+  purgeInactive()
+    .then((n) => n && console.log(`Removed ${n} inactive test(s) older than ${RETENTION_DAYS} days.`))
+    .catch((e) => console.error('Retention purge failed:', e.message));
+}
+
+async function handler(req, res) {
   const ip = clientIp(req);
   try {
     const { pathname } = new URL(req.url, 'http://x');
@@ -1084,7 +1031,11 @@ const server = http.createServer(async (req, res) => {
     // private-ish pages and the API should never be indexed
     if (/^\/(t|r|d)\//.test(pathname) || pathname.startsWith('/api/')) res.setHeader('X-Robots-Tag', 'noindex, nofollow');
     if (TRUST_PROXY && req.headers['x-forwarded-proto'] === 'https') res.setHeader('Strict-Transport-Security', 'max-age=15552000');
-    if (pathname.startsWith('/api/')) return await handleApi(req, res, pathname, ip);
+    if (pathname.startsWith('/api/')) {
+      maybePurge();
+      await refreshBankStats();
+      return await handleApi(req, res, pathname, ip);
+    }
     if (req.method !== 'GET' && req.method !== 'HEAD') throw new HttpError(405, 'Method not allowed.');
     return serveStatic(req, res, decodeURIComponent(pathname));
   } catch (err) {
@@ -1092,20 +1043,16 @@ const server = http.createServer(async (req, res) => {
     console.error(err);
     return send(res, 500, { error: 'Something went wrong on our side.' });
   }
-});
+}
+const server = http.createServer(handler);
+
 
 if (require.main === module) {
   server.listen(PORT, () => {
-    const purged = purgeInactive();
-    if (purged) console.log(`Removed ${purged} inactive test(s) older than ${RETENTION_DAYS} days.`);
-    setInterval(() => {
-      const n = purgeInactive();
-      if (n) console.log(`Removed ${n} inactive test(s) older than ${RETENTION_DAYS} days.`);
-    }, 6 * 3600e3).unref();
     console.log(`Whimsi running at http://localhost:${PORT}`);
     console.log(RETENTION_DAYS ? `Inactive tests are deleted after ${RETENTION_DAYS} days.` : 'Retention: tests are kept until their creator deletes them.');
     console.log(process.env.ANTHROPIC_API_KEY ? `Round 2 questions: Claude (${ANTHROPIC_MODEL})` : 'Round 2 questions: question bank (set ANTHROPIC_API_KEY to enable Claude)');
   });
 }
 
-module.exports = { server, tierFor, grade, purgeInactive };
+module.exports = { server, handler, tierFor, grade, purgeInactive };
