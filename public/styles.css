@@ -66,8 +66,18 @@ p { margin: 0 0 1em; }
 .sticker-inline.lg { width: 84px; height: 84px; }
 .deco {
   position: absolute; z-index: 1; width: clamp(46px, 9vw, 92px); aspect-ratio: 1;
-  animation: bob 5s ease-in-out infinite; pointer-events: none; user-select: none;
+  transform: translate(var(--px, 0px), var(--py, 0px)); transition: transform .35s ease-out;
+  animation: enter .6s cubic-bezier(.3, 1.6, .5, 1) var(--enter-delay, 0ms) backwards, bob 5s ease-in-out .6s infinite;
+  cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent;
 }
+.deco:hover { scale: 1.12; }
+.deco.boop { animation: boop .55s cubic-bezier(.3, 1.6, .5, 1), bob 5s ease-in-out .55s infinite; }
+.hero > span.burst { position: absolute; z-index: 3; width: 22px; height: 22px; margin: -11px 0 0 -11px; pointer-events: none; animation: burst .7s ease-out forwards; }
+@keyframes enter { from { scale: 0; opacity: 0; } to { scale: 1; opacity: 1; } }
+@keyframes boop { 0% { scale: 1; } 35% { scale: 1.35; rotate: 20deg; } 70% { scale: .9; } 100% { scale: 1; } }
+@keyframes burst { from { translate: 0 0; scale: 1; opacity: 1; } to { translate: var(--bx) var(--by); scale: .3; opacity: 0; } }
+.card:hover .step-top .sticker-inline { animation: wiggle .5s ease-in-out; }
+@keyframes wiggle { 25% { rotate: -12deg; } 75% { rotate: 12deg; } }
 .d1 { top: 4%; left: 2%; rotate: -12deg; }
 .d2 { top: 8%; right: 3%; rotate: 10deg; animation-delay: -1.5s; }
 .d3 { bottom: 12%; left: 6%; rotate: 8deg; animation-delay: -3s; }
@@ -114,7 +124,8 @@ p { margin: 0 0 1em; }
 
 /* ----- hero ----- */
 .hero { position: relative; text-align: center; padding: 44px 8px 36px; }
-.hero > *:not(.deco) { position: relative; z-index: 2; }
+.hero > *:not(.deco) { position: relative; z-index: 2; pointer-events: none; }
+.hero a, .hero button { pointer-events: auto; } /* text blocks span the full width, so let taps through to the stickers */
 .hero .lede { max-width: 540px; margin: 0 auto 24px; }
 
 .marquee {
