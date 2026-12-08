@@ -61,6 +61,12 @@ const SCHEMA = `
   CREATE INDEX IF NOT EXISTS idx_attempts_test ON attempts(test_id);
   CREATE INDEX IF NOT EXISTS idx_answers_attempt ON answers(attempt_id);
   CREATE INDEX IF NOT EXISTS idx_tests_versus ON tests(versus_attempt_id);
+  -- Rate-limit counters shared by every serverless instance. key = bucket + hashed IP, never the raw IP.
+  CREATE TABLE IF NOT EXISTS rate_limits (
+    key TEXT PRIMARY KEY,
+    window_start BIGINT NOT NULL,
+    count INTEGER NOT NULL
+  );
 `;
 
 // Created once per process (each serverless instance), before the first query.

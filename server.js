@@ -852,26 +852,22 @@ function clientIp(req) {
   return req.socket.remoteAddress || 'unknown';
 }
 
-const hits = new Map();
-function rateLimit(ip, bucket, limit, windowMs) {
-  const key = bucket + '|' + ip;
-  const now = Date.now();
-  const arr = (hits.get(key) || []).filter((t) => now - t < windowMs);
-  if (arr.length >= limit) {
-    hits.set(key, arr);
-    throw new HttpError(429, 'Slow down a little and try again in a bit.');
-  }
-  arr.push(now);
-  hits.set(key, arr);
+// Counted in Postgres so the limit holds across all serverless instances (an in-memory map is per instance).
+// Fixed window: the counter resets when a new window starts.
+const RATE_SALT = process.env.RATE_SALT || process.env.DATABASE_URL || ''; // a secret salt, so stored hashes can't be reversed to IPs
+const rateHit = prepare(
+  `INSERT INTO rate_limits (key, window_start, count) VALUES (?, ?, 1)
+   ON CONFLICT (key) DO UPDATE SET
+     count = CASE WHEN rate_limits.window_start = EXCLUDED.window_start THEN rate_limits.count + 1 ELSE 1 END,
+     window_start = EXCLUDED.window_start
+   RETURNING count`
+);
+async function rateLimit(ip, bucket, limit, windowMs) {
+  const ipHash = crypto.createHash('sha256').update(RATE_SALT + '|' + ip).digest('base64url').slice(0, 22);
+  const windowStart = Math.floor(Date.now() / windowMs) * windowMs;
+  const { count } = await rateHit.get(bucket + '|' + ipHash, windowStart);
+  if (count > limit) throw new HttpError(429, 'Slow down a little and try again in a bit.');
 }
-setInterval(() => {
-  const now = Date.now();
-  for (const [k, arr] of hits) {
-    const fresh = arr.filter((t) => now - t < 3600e3);
-    if (fresh.length) hits.set(k, fresh);
-    else hits.delete(k);
-  }
-}, 600e3).unref();
 
 // ---------- http plumbing ----------
 
@@ -880,7 +876,10 @@ const SECURITY_HEADERS = {
   'Referrer-Policy': 'no-referrer',
   'X-Frame-Options': 'DENY',
   'Content-Security-Policy':
-    "default-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; script-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'",
+    "default-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; script-src 'self'; connect-src 'self'; object-src 'none'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'",
+  'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), payment=(), usb=()',
+  'Cross-Origin-Opener-Policy': 'same-origin',
+  'Cross-Origin-Resource-Policy': 'same-origin',
 };
 
 function send(res, status, body, headers = {}) {
@@ -895,6 +894,8 @@ function send(res, status, body, headers = {}) {
 }
 
 function readJson(req, limit = 64 * 1024) {
+  // Only JSON bodies: a cross-site form or text/plain post can't send this type without a CORS preflight, which we never allow.
+  if (!/^application\/json\b/i.test(req.headers['content-type'] || '')) return Promise.reject(new HttpError(415, 'Send JSON.'));
   return new Promise((resolve, reject) => {
     let size = 0;
     const chunks = [];
@@ -976,37 +977,42 @@ async function handleApi(req, res, pathname, ip) {
   }
 
   if (method === 'POST' && pathname === '/api/tests') {
-    rateLimit(ip, 'create', 20, 3600e3);
+    await rateLimit(ip, 'create', 20, 3600e3);
     return send(res, 201, await createTest(await readJson(req)));
   }
 
   if ((m = pathname.match(/^\/api\/t\/([a-z0-9]{8})$/)) && method === 'GET') {
+    await rateLimit(ip, 'view', 300, 600e3); // also stops guessing share codes by brute force
     return send(res, 200, await getPublicTest(m[1]));
   }
 
   if ((m = pathname.match(/^\/api\/t\/([a-z0-9]{8})\/attempts$/)) && method === 'POST') {
-    rateLimit(ip, 'attempt', 60, 3600e3);
+    await rateLimit(ip, 'attempt', 60, 3600e3);
     return send(res, 201, await submitAttempt(m[1], await readJson(req)));
   }
 
   if ((m = pathname.match(/^\/api\/r\/([\w-]{20,})$/)) && method === 'GET') {
+    await rateLimit(ip, 'view', 300, 600e3);
     return send(res, 200, await getAttemptResult(m[1]));
   }
 
   if ((m = pathname.match(/^\/api\/d\/([\w-]{20,})$/)) && method === 'GET') {
+    await rateLimit(ip, 'view', 300, 600e3);
     return send(res, 200, await getDashboard(m[1]));
   }
 
   if ((m = pathname.match(/^\/api\/d\/([\w-]{20,})\/grade$/)) && method === 'POST') {
+    await rateLimit(ip, 'manage', 300, 3600e3);
     return send(res, 200, await gradeAnswer(m[1], await readJson(req)));
   }
 
   if ((m = pathname.match(/^\/api\/d\/([\w-]{20,})\/delete$/)) && method === 'POST') {
+    await rateLimit(ip, 'manage', 300, 3600e3);
     return send(res, 200, await deleteTest(m[1], await readJson(req)));
   }
 
   if ((m = pathname.match(/^\/api\/d\/([\w-]{20,})\/round2$/)) && method === 'POST') {
-    rateLimit(ip, 'round2', 12, 3600e3);
+    await rateLimit(ip, 'round2', 12, 3600e3);
     return send(res, 200, await suggestRound2(m[1]));
   }
 
@@ -1021,6 +1027,8 @@ function maybePurge() {
   purgeInactive()
     .then((n) => n && console.log(`Removed ${n} inactive test(s) older than ${RETENTION_DAYS} days.`))
     .catch((e) => console.error('Retention purge failed:', e.message));
+  prepare('DELETE FROM rate_limits WHERE window_start < ?').run(Date.now() - 86400e3)
+    .catch((e) => console.error('Rate-limit cleanup failed:', e.message));
 }
 
 async function handler(req, res) {
@@ -1037,7 +1045,10 @@ async function handler(req, res) {
       return await handleApi(req, res, pathname, ip);
     }
     if (req.method !== 'GET' && req.method !== 'HEAD') throw new HttpError(405, 'Method not allowed.');
-    return serveStatic(req, res, decodeURIComponent(pathname));
+    let decoded;
+    try { decoded = decodeURIComponent(pathname); } catch { throw bad('Bad URL.'); }
+    if (decoded.includes('\0')) throw bad('Bad URL.');
+    return serveStatic(req, res, decoded);
   } catch (err) {
     if (err instanceof HttpError) return send(res, err.status, { error: err.message });
     console.error(err);
