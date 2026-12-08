@@ -4,6 +4,15 @@
 // No emoji anywhere: decoration comes from the drawn stickers in stickers.js.
 
 const app = document.getElementById('app');
+const tr = window.WhimsiI18n.t;
+const LANG = window.WhimsiI18n.lang;
+// Server-built sentences come with an English template and values: translate the template and any values that are UI words.
+const trVars = (tpl, vars, english) => {
+  if (LANG === 'en' || !tpl) return english;
+  const v = {};
+  for (const [k, x] of Object.entries(vars || {})) v[k] = typeof x === 'string' ? tr(x) : x;
+  return tr(tpl, v);
+};
 
 // Vercel Web Analytics (cookieless page counts). Share, result and dashboard links carry secrets,
 // so every URL is cut down to a pattern before it leaves the browser, and query strings are dropped.
@@ -46,7 +55,7 @@ const stk = (name, size, extra) => h('span', { class: 'sticker-inline' + (size ?
 // Buy Me a Coffee username. Empty hides every support link.
 const BMC_USERNAME = 'ansyy';
 const supportLink = (label) => BMC_USERNAME
-  ? h('a', { class: 'btn support', href: 'https://buymeacoffee.com/' + encodeURIComponent(BMC_USERNAME), target: '_blank', rel: 'noopener' }, stk('heart'), label)
+  ? h('a', { class: 'btn support', href: 'https://buymeacoffee.com/' + encodeURIComponent(BMC_USERNAME), target: '_blank', rel: 'noopener' }, stk('heart'), tr(label))
   : null;
 const deco = (name, pos) => h('span', { class: 'deco ' + pos, 'aria-hidden': 'true' }, sticker(name));
 
@@ -58,7 +67,7 @@ function bar(percent, tone, label) {
 
 function toast(msg, isError) {
   const box = document.getElementById('toasts');
-  const t = h('div', { class: 'toast' + (isError ? ' err' : '') }, msg);
+  const t = h('div', { class: 'toast' + (isError ? ' err' : '') }, tr(msg));
   box.append(t);
   setTimeout(() => t.remove(), 4200);
 }
@@ -72,11 +81,11 @@ async function api(path, opts) {
       body: opts && opts.body ? JSON.stringify(opts.body) : undefined,
     });
   } catch {
-    throw new Error("Can't reach the server. Check your connection.");
+    throw new Error(tr("Can't reach the server. Check your connection."));
   }
   let data = {};
   try { data = await res.json(); } catch { /* ignore */ }
-  if (!res.ok) throw new Error(data.error || 'Something went wrong.');
+  if (!res.ok) throw new Error(data.error || tr('Something went wrong.'));
   return data;
 }
 
@@ -108,10 +117,10 @@ function shuffle(arr) {
 }
 
 const origin = () => location.origin;
-const modeName = (m) => (m === 'couple' ? 'couple' : 'friendship');
+const modeName = (m) => tr(m === 'couple' ? 'couple' : 'friendship');
 
 function loading(text) {
-  app.replaceChildren(h('div', { class: 'loading' }, stk('sparkle', 'lg'), text || 'loading something cute...'));
+  app.replaceChildren(h('div', { class: 'loading' }, stk('sparkle', 'lg'), text ? tr(text) : tr('loading something cute...')));
 }
 
 function focusMain() {
@@ -145,7 +154,7 @@ async function render() {
     if ((m = pathname.match(/^\/r\/([\w-]+)\/?$/))) return await renderResult(m[1]);
     if ((m = pathname.match(/^\/d\/([\w-]+)\/round2\/?$/))) return await renderRound2(m[1]);
     if ((m = pathname.match(/^\/d\/([\w-]+)\/?$/))) return await renderDashboard(m[1]);
-    renderMessage('Page not found', 'That link went on an adventure and never came back.');
+    renderMessage('Page not found', tr('That link went on an adventure and never came back.'));
   } catch (err) {
     renderMessage('Oops', err.message);
   }
@@ -155,9 +164,9 @@ function renderMessage(title, text) {
   app.replaceChildren(
     h('section', { class: 'section center' },
       stk('cloud', 'lg'),
-      h('h2', {}, title),
-      h('p', { class: 'muted' }, text),
-      h('a', { class: 'btn primary', href: '/', 'data-link': true }, 'Back home'))
+      h('h2', {}, tr(title)),
+      h('p', { class: 'muted' }, tr(text)),
+      h('a', { class: 'btn primary', href: '/', 'data-link': true }, tr('Back home')))
   );
   focusMain();
 }
@@ -168,7 +177,7 @@ document.getElementById('brand').append(stk('sparkle', 'sm'));
 // ---------- home ----------
 
 function renderHome() {
-  const words = ['take the test', 'share the link', 'see who wins', 'play round 2'];
+  const words = ['take the test', 'share the link', 'see who wins', 'play round 2'].map((w) => tr(w));
   const strip = [];
   for (let i = 0; i < 12; i++) words.forEach((t) => strip.push(h('span', {}, t), stk('star', 'sm')));
   const saved = store.get('whimsi_tests', []);
@@ -176,12 +185,12 @@ function renderHome() {
 
   const hero = h('section', { class: 'hero' },
       deco('envelope', 'd1'), deco('phone', 'd2'), deco('strawberry', 'd3'), deco('star', 'd4'), deco('flower', 'd5'), deco('heart', 'd6'),
-      h('p', { class: 'hand' }, 'the little game for your favourite people'),
-      h('h1', {}, 'how well do you ', h('em', {}, 'really'), ' know me?'),
-      h('p', { class: 'lede' }, 'Answer a few questions about yourself, send the link, and watch your friend or partner take their best guess.'),
+      h('p', { class: 'hand' }, tr('the little game for your favourite people')),
+      h('h1', {}, tr('how well do you '), h('em', {}, tr('really')), tr(' know me?')),
+      h('p', { class: 'lede' }, tr('Answer a few questions about yourself, send the link, and watch your friend or partner take their best guess.')),
       h('div', { class: 'row center' },
-        h('a', { class: 'btn primary', href: '/create?mode=friend', 'data-link': true }, 'Friendship test'),
-        h('a', { class: 'btn sun', href: '/create?mode=couple', 'data-link': true }, 'Couple test'))
+        h('a', { class: 'btn primary', href: '/create?mode=friend', 'data-link': true }, tr('Friendship test')),
+        h('a', { class: 'btn sun', href: '/create?mode=couple', 'data-link': true }, tr('Couple test')))
   );
   liven(hero);
 
@@ -192,32 +201,32 @@ function renderHome() {
     tryOne(),
 
     h('section', { class: 'section' },
-      h('h2', { class: 'center' }, 'four steps, zero sign-ups'),
+      h('h2', { class: 'center' }, tr('four steps, zero sign-ups')),
       h('div', { class: 'grid four' },
-        stepCard('1', 'Answer about you', 'Pick from the starter questions or write your own. About ten is perfect.', 'smiley', 'teal'),
-        stepCard('2', 'Share your link', 'Send it on WhatsApp, Instagram, anywhere. No accounts on either side.', 'envelope', 'pink'),
-        stepCard('3', 'See who wins', 'Get a score tier, a breakdown, and a private leaderboard of everyone who tried.', 'crown', 'lav'),
-        stepCard('4', 'Play round 2', 'Whimsi reads how your guessers did and writes sharper questions for another go.', 'sparkle', 'sun'))
+        stepCard('1', tr('Answer about you'), tr('Pick from the starter questions or write your own. About ten is perfect.'), 'smiley', 'teal'),
+        stepCard('2', tr('Share your link'), tr('Send it on WhatsApp, Instagram, anywhere. No accounts on either side.'), 'envelope', 'pink'),
+        stepCard('3', tr('See who wins'), tr('Get a score tier, a breakdown, and a private leaderboard of everyone who tried.'), 'crown', 'lav'),
+        stepCard('4', tr('Play round 2'), tr('Whimsi reads how your guessers did and writes sharper questions for another go.'), 'sparkle', 'sun'))
     ),
 
     lab,
 
     h('section', { class: 'section' },
-      h('h2', { class: 'center' }, 'pick your test'),
+      h('h2', { class: 'center' }, tr('pick your test')),
       h('div', { class: 'grid two' },
-        modeCard('friend', 'smiley', 'Friendship test', 'For besties, roommates and the group chat. Who really pays attention?', 'teal'),
-        modeCard('couple', 'heart', 'Couple test', 'For partners and crushes. Does your person know your love language?', 'pink'))),
+        modeCard('friend', 'smiley', tr('Friendship test'), tr('For besties, roommates and the group chat. Who really pays attention?'), 'teal'),
+        modeCard('couple', 'heart', tr('Couple test'), tr('For partners and crushes. Does your person know your love language?'), 'pink'))),
 
     saved.length
       ? h('section', { class: 'section' },
-          h('h2', {}, 'your tests'),
+          h('h2', {}, tr('your tests')),
           h('div', { class: 'grid three' },
             saved.slice(0, 6).map((t) =>
               h('a', { class: 'card pink', href: '/d/' + t.token, 'data-link': true },
                 h('span', { class: 'pill pink' }, modeName(t.mode)),
-                t.round > 1 ? h('span', { class: 'pill sun' }, 'round ' + t.round) : null,
-                h('h3', { class: 'overflow-safe' }, t.title || 'My test'),
-                h('p', { class: 'muted' }, 'Open dashboard')))))
+                t.round > 1 ? h('span', { class: 'pill sun' }, tr('round {n}', { n: t.round })) : null,
+                h('h3', { class: 'overflow-safe' }, t.title || tr('My test')),
+                h('p', { class: 'muted' }, tr('Open dashboard'))))))
       : '' // replaceChildren would print null as text
   );
   focusMain();
@@ -262,13 +271,13 @@ async function loadLab(el) {
   try {
     const s = await api('/api/stats/questions');
     if (!s.trickiest.length || location.pathname !== '/') return;
-    const row = (x) => h('li', {}, h('strong', {}, x.rightPercent + '%'), ' ', x.ask, h('span', { class: 'muted' }, ` (${x.guesses} guesses)`));
+    const row = (x) => h('li', {}, h('strong', {}, x.rightPercent + '%'), ' ', x.ask, h('span', { class: 'muted' }, ' ' + tr('({n} guesses)', { n: x.guesses })));
     el.append(
-      h('h2', { class: 'center' }, 'what people cannot guess about each other'),
+      h('h2', { class: 'center' }, tr('what people cannot guess about each other')),
       h('div', { class: 'grid two' },
-        h('div', { class: 'card pink' }, h('span', { class: 'pill pink' }, 'trickiest'), h('ol', { class: 'lab-list' }, s.trickiest.map(row))),
-        h('div', { class: 'card teal' }, h('span', { class: 'pill' }, 'easiest'), h('ol', { class: 'lab-list' }, s.easiest.map(row)))),
-      h('p', { class: 'hint center' }, 'Anonymous totals from every Whimsi test. No names, ever.'));
+        h('div', { class: 'card pink' }, h('span', { class: 'pill pink' }, tr('trickiest')), h('ol', { class: 'lab-list' }, s.trickiest.map(row))),
+        h('div', { class: 'card teal' }, h('span', { class: 'pill' }, tr('easiest')), h('ol', { class: 'lab-list' }, s.easiest.map(row)))),
+      h('p', { class: 'hint center' }, tr('Anonymous totals from every Whimsi test. No names, ever.')));
     el.hidden = false;
   } catch { /* the lab is optional */ }
 }
@@ -286,24 +295,24 @@ function tryOne() {
     const q = SAMPLES[i];
     const result = h('p', { class: 'try-result', role: 'status' });
     const chips = q.options.map((opt) => h('button', { type: 'button', class: 'chip', 'aria-pressed': 'false', onclick: () => {
-      chips.forEach((c) => { c.disabled = true; if (c.textContent === q.answer) c.classList.add('right'); });
+      chips.forEach((c, k) => { c.disabled = true; if (q.options[k] === q.answer) c.classList.add('right'); });
       const ok = opt === q.answer;
       if (!ok) chips[q.options.indexOf(opt)].classList.add('wrong');
       result.replaceChildren(stk(ok ? 'crown' : 'cloud', 'sm'),
-        ok ? ' Nailed it. Now imagine ten of these about you.' : ` So close. Mira picked ${q.answer}. That is the fun part.`);
+        ' ' + (ok ? tr('Nailed it. Now imagine ten of these about you.') : tr('So close. Mira picked {pick}. That is the fun part.', { pick: tr(q.answer) })));
       next.hidden = false;
-    } }, opt));
-    const next = h('button', { type: 'button', class: 'btn small', hidden: true, onclick: () => { i = (i + 1) % SAMPLES.length; show(); } }, 'Another one');
+    } }, tr(opt)));
+    const next = h('button', { type: 'button', class: 'btn small', hidden: true, onclick: () => { i = (i + 1) % SAMPLES.length; show(); } }, tr('Another one'));
     body.replaceChildren(
-      h('h3', {}, q.ask),
-      h('div', { class: 'chips', role: 'group', 'aria-label': 'Your guess' }, chips),
+      h('h3', {}, tr(q.ask)),
+      h('div', { class: 'chips', role: 'group', 'aria-label': tr('Your guess') }, chips),
       result,
-      h('div', { class: 'row' }, next, h('a', { class: 'btn primary small', href: '/create?mode=friend', 'data-link': true }, 'Make mine')));
+      h('div', { class: 'row' }, next, h('a', { class: 'btn primary small', href: '/create?mode=friend', 'data-link': true }, tr('Make mine'))));
   };
   show();
   return h('section', { class: 'section try-one' },
     h('div', { class: 'card sun' },
-      h('div', { class: 'try-top' }, h('span', { class: 'pill pink' }, 'try one'), stk('magnifier', 'sm')),
+      h('div', { class: 'try-top' }, h('span', { class: 'pill pink' }, tr('try one')), stk('magnifier', 'sm')),
       body));
 }
 
@@ -323,7 +332,7 @@ function answerWidget(q, initial, onChange) {
   if (q.type === 'slider') {
     if (value == null) value = 5;
     const out = h('span', { class: 'range-val' }, String(value));
-    const input = h('input', { type: 'range', min: '1', max: '10', step: '1', value: String(value), 'aria-label': 'Choose a number from 1 to 10' });
+    const input = h('input', { type: 'range', min: '1', max: '10', step: '1', value: String(value), 'aria-label': tr('Choose a number from 1 to 10') });
     input.addEventListener('input', () => {
       value = Number(input.value);
       out.textContent = String(value);
@@ -336,14 +345,14 @@ function answerWidget(q, initial, onChange) {
   }
 
   if (q.type === 'text') {
-    const input = h('input', { type: 'text', maxlength: '60', placeholder: 'Type a short answer', value: value || '', autocomplete: 'off', 'aria-label': 'Short answer' });
+    const input = h('input', { type: 'text', maxlength: '60', placeholder: tr('Type a short answer'), value: value || '', autocomplete: 'off', 'aria-label': tr('Short answer') });
     input.addEventListener('input', () => { value = input.value.trim() ? input.value : null; onChange(value); });
-    return h('div', {}, input, h('p', { class: 'hint' }, 'Keep it short. Close matches count; otherwise the creator decides.'));
+    return h('div', {}, input, h('p', { class: 'hint' }, tr('Keep it short. Close matches count; otherwise the creator decides.')));
   }
 
   const options = q.options || [];
   const chips = options.map((opt) => {
-    const btn = h('button', { type: 'button', class: 'chip', 'aria-pressed': String(value === opt) }, opt);
+    const btn = h('button', { type: 'button', class: 'chip', 'aria-pressed': String(value === opt) }, q.type === 'tf' ? tr(opt) : opt);
     btn.addEventListener('click', () => {
       value = opt;
       chips.forEach((c) => c.setAttribute('aria-pressed', String(c === btn)));
@@ -371,7 +380,7 @@ async function renderCreate(modeParam, versusToken) {
   if (versusToken) {
     loading();
     const r = await api('/api/r/' + versusToken);
-    const { questions, defaults } = await api('/api/bank?mode=' + r.mode);
+    const { questions, defaults } = await api('/api/bank?mode=' + r.mode + '&lang=' + LANG);
     openBuilder({
       mode: r.mode,
       bank: questions,
@@ -381,7 +390,7 @@ async function renderCreate(modeParam, versusToken) {
       parentToken: null,
       versusToken,
       round: 1,
-      note: `Head to head with ${r.creatorName}: answer these about yourself, then send them the link. When ${r.creatorName} takes your test, Whimsi shows who knows whom better.`,
+      note: tr('Head to head with {name}: answer these about yourself, then send them the link. When {name} takes your test, Whimsi shows who knows whom better.', { name: r.creatorName }),
       allowStarter: true,
       regenerate: null,
     });
@@ -391,17 +400,17 @@ async function renderCreate(modeParam, versusToken) {
   if (!mode) {
     app.replaceChildren(
       h('section', { class: 'section center' },
-        h('p', { class: 'hand' }, 'step one'),
-        h('h2', {}, 'what kind of test?'),
+        h('p', { class: 'hand' }, tr('step one')),
+        h('h2', {}, tr('what kind of test?')),
         h('div', { class: 'grid two' },
-          modeCard('friend', 'smiley', 'Friendship test', 'How well do your friends know you?', 'teal'),
-          modeCard('couple', 'heart', 'Couple test', 'Does your person know your love language?', 'pink')))
+          modeCard('friend', 'smiley', tr('Friendship test'), tr('How well do your friends know you?'), 'teal'),
+          modeCard('couple', 'heart', tr('Couple test'), tr('Does your person know your love language?'), 'pink')))
     );
     focusMain();
     return;
   }
   loading();
-  const { questions, defaults } = await api('/api/bank?mode=' + mode);
+  const { questions, defaults } = await api('/api/bank?mode=' + mode + '&lang=' + LANG);
   openBuilder({
     mode,
     bank: questions,
@@ -427,8 +436,8 @@ function openBuilder(cfg) {
   const isRound2 = !!s.parentToken;
 
   // Custom questions may contain {name}; show the creator's name as they type it.
-  const shown = (it) => it.ask.replace(/\{name\}/g, (s.name || '').trim() || 'you');
-  const nameInput = h('input', { type: 'text', maxlength: '24', placeholder: 'Your first name', value: s.name, autocomplete: 'given-name', id: 'creator-name', readonly: s.nameLocked });
+  const shown = (it) => it.ask.replace(/\{name\}/g, (s.name || '').trim() || tr('you'));
+  const nameInput = h('input', { type: 'text', maxlength: '24', placeholder: tr('Your first name'), value: s.name, autocomplete: 'given-name', id: 'creator-name', readonly: s.nameLocked });
   nameInput.addEventListener('input', () => {
     s.name = nameInput.value;
     list.querySelectorAll('.qcard-title').forEach((t, i) => { if (s.items[i]) t.textContent = `${i + 1}. ${shown(s.items[i])}`; });
@@ -440,7 +449,7 @@ function openBuilder(cfg) {
 
   const updateCounter = () => {
     const answered = s.items.filter((i) => i.answer != null).length;
-    counter.textContent = `${answered} of ${s.items.length} answered`;
+    counter.textContent = tr('{a} of {n} answered', { a: answered, n: s.items.length });
   };
   const refresh = () => {
     list.replaceChildren(...s.items.map((it, i) => questionCard(it, i)));
@@ -451,16 +460,16 @@ function openBuilder(cfg) {
     const card = h('div', { class: 'card qcard' + (it.answer != null ? ' done' : '') });
     const tools = h('div', { class: 'qcard-tools' });
     if (s.allowStarter && !it.custom) {
-      tools.append(h('button', { class: 'btn small ghost', type: 'button', onclick: () => swap(i) }, 'Swap'));
+      tools.append(h('button', { class: 'btn small ghost', type: 'button', onclick: () => swap(i) }, tr('Swap')));
     }
-    tools.append(h('button', { class: 'icon-btn', type: 'button', onclick: () => remove(i), 'aria-label': `Remove question ${i + 1}`, title: 'Remove this question' }, sticker('close')));
+    tools.append(h('button', { class: 'icon-btn', type: 'button', onclick: () => remove(i), 'aria-label': tr('Remove question {n}', { n: i + 1 }), title: tr('Remove this question') }, sticker('close')));
     card.append(
       h('div', { class: 'qcard-top' },
         h('div', {},
-          h('span', { class: 'pill ' + (it.suggested ? 'lav' : it.custom ? 'sun' : '') }, (it.suggested ? 'suggested' : it.custom ? 'your own' : 'starter') + ' · ' + TYPE_LABEL[it.type]),
+          h('span', { class: 'pill ' + (it.suggested ? 'lav' : it.custom ? 'sun' : '') }, tr(it.suggested ? 'suggested' : it.custom ? 'your own' : 'starter') + ' · ' + tr(TYPE_LABEL[it.type])),
           // anonymous stats from everyone's tests, shown once a starter question has enough guesses
           it.stats
-            ? h('span', { class: 'pill ' + (it.stats.label === 'tricky' ? 'pink' : it.stats.label === 'easy' ? '' : 'sun'), title: `${it.stats.guesses} guesses across all Whimsi tests` }, `${it.stats.label} · ${it.stats.rightPercent}% guess it`)
+            ? h('span', { class: 'pill ' + (it.stats.label === 'tricky' ? 'pink' : it.stats.label === 'easy' ? '' : 'sun'), title: tr('{n} guesses across all Whimsi tests', { n: it.stats.guesses }) }, tr(it.stats.label) + ' · ' + tr('{p}% guess it', { p: it.stats.rightPercent }))
             : null,
           h('h3', { class: 'qcard-title overflow-safe' }, `${i + 1}. ${shown(it)}`)),
         tools),
@@ -499,15 +508,16 @@ function openBuilder(cfg) {
   async function submit() {
     errBox.textContent = '';
     const name = s.name.trim();
-    if (!name) { errBox.textContent = 'Add your name first.'; nameInput.focus(); return; }
+    if (!name) { errBox.textContent = tr('Add your name first.'); nameInput.focus(); return; }
     const missing = s.items.findIndex((x) => x.answer == null);
     if (missing !== -1) {
-      errBox.textContent = `Question ${missing + 1} still needs your answer.`;
+      errBox.textContent = tr('Question {n} still needs your answer.', { n: missing + 1 });
       list.children[missing].scrollIntoView({ behavior: 'smooth', block: 'center' });
       return;
     }
     const payload = {
       mode: s.mode,
+      lang: LANG,
       creatorName: name,
       parentToken: s.parentToken || undefined,
       versusToken: s.versusToken || undefined,
@@ -523,7 +533,7 @@ function openBuilder(cfg) {
       const saved = store.get('whimsi_tests', []);
       saved.unshift({
         token: out.adminToken, slug: out.slug, mode: s.mode, round: out.round,
-        title: `${name}'s ${modeName(s.mode)} test`,
+        title: tr("{name}'s {mode} test", { name, mode: modeName(s.mode) }),
       });
       store.set('whimsi_tests', saved.slice(0, 20));
       renderShare(out, name, s.mode);
@@ -533,13 +543,13 @@ function openBuilder(cfg) {
     }
   }
 
-  const submitBtn = h('button', { class: 'btn primary', type: 'button', onclick: submit }, isRound2 ? 'Create round 2' : 'Create my test');
+  const submitBtn = h('button', { class: 'btn primary', type: 'button', onclick: submit }, isRound2 ? tr('Create round 2') : tr('Create my test'));
 
   const regenBtn = s.regenerate
     ? h('button', { class: 'btn small', type: 'button', onclick: async () => {
         regenBtn.disabled = true;
         try { await s.regenerate(); } catch (e) { toast(e.message, true); regenBtn.disabled = false; }
-      } }, 'Get new suggestions')
+      } }, tr('Get new suggestions'))
     : null;
 
   const customPanel = buildCustomPanel((q) => {
@@ -552,28 +562,28 @@ function openBuilder(cfg) {
 
   app.replaceChildren(
     h('section', { class: 'section' },
-      h('span', { class: 'pill ' + (s.mode === 'couple' ? 'pink' : '') }, modeName(s.mode) + ' test'),
-      isRound2 ? h('span', { class: 'pill sun' }, 'round ' + s.round) : null,
-      h('h2', {}, isRound2 ? 'build round ' : 'build your ', h('em', {}, isRound2 ? String(s.round) : 'test')),
+      h('span', { class: 'pill ' + (s.mode === 'couple' ? 'pink' : '') }, tr('{mode} test', { mode: modeName(s.mode) })),
+      isRound2 ? h('span', { class: 'pill sun' }, tr('round {n}', { n: s.round })) : null,
+      h('h2', {}, tr(isRound2 ? 'build round ' : 'build your '), h('em', {}, isRound2 ? String(s.round) : tr('test'))),
       h('p', { class: 'muted' }, isRound2
-        ? 'Answer each new question about yourself. Same link rules: share it and compare with round 1.'
-        : 'Answer each question about yourself. Later, your person guesses what you picked.'),
+        ? tr('Answer each new question about yourself. Same link rules: share it and compare with round 1.')
+        : tr('Answer each question about yourself. Later, your person guesses what you picked.')),
       s.note
         ? h('div', { class: 'card lav suggest-note' }, stk('sparkle'), h('p', { style: 'margin:0' }, s.note))
         : null,
       h('div', { class: 'builder-grid', style: s.note ? 'margin-top:18px' : '' },
         h('div', { class: 'b-side' },
           h('div', { class: 'card teal b-name' },
-            h('label', { class: 'field', for: 'creator-name' }, 'Your name'), nameInput),
+            h('label', { class: 'field', for: 'creator-name' }, tr('Your name')), nameInput),
           h('div', { class: 'b-tools' }, customPanel),
           h('div', { class: 'b-action action-bar' },
             errBox,
             submitBtn)),
         h('div', { class: 'b-list' },
           h('div', { class: 'builder-head' },
-            h('h3', {}, 'Questions'),
+            h('h3', {}, tr('Questions')),
             h('div', { class: 'row' }, counter,
-              s.allowStarter ? h('button', { class: 'btn small', type: 'button', onclick: addStarter }, 'Add starter question') : null,
+              s.allowStarter ? h('button', { class: 'btn small', type: 'button', onclick: addStarter }, tr('Add starter question')) : null,
               regenBtn)),
           list)))
   );
@@ -583,51 +593,51 @@ function openBuilder(cfg) {
 
 function buildCustomPanel(onAdd) {
   const typeSel = h('select', { id: 'c-type' },
-    h('option', { value: 'mc' }, 'Multiple choice'),
-    h('option', { value: 'tot' }, 'This or that'),
-    h('option', { value: 'tf' }, 'True or false'),
-    h('option', { value: 'slider' }, 'Scale 1 to 10'),
-    h('option', { value: 'text' }, 'Short answer'));
-  const text = h('input', { type: 'text', id: 'c-text', maxlength: '140', placeholder: "What's my go-to karaoke song?", autocomplete: 'off' });
-  const opts = h('textarea', { id: 'c-opts', placeholder: 'One option per line\nPizza\nSushi\nTacos' });
-  const hint = h('p', { class: 'hint' }, '2 to 5 options, one per line.');
-  const optsWrap = h('div', {}, h('label', { class: 'field', for: 'c-opts' }, 'Answer options'), opts, hint);
+    h('option', { value: 'mc' }, tr('Multiple choice')),
+    h('option', { value: 'tot' }, tr('This or that')),
+    h('option', { value: 'tf' }, tr('True or false')),
+    h('option', { value: 'slider' }, tr('Scale 1 to 10')),
+    h('option', { value: 'text' }, tr('Short answer')));
+  const text = h('input', { type: 'text', id: 'c-text', maxlength: '140', placeholder: tr("What's my go-to karaoke song?"), autocomplete: 'off' });
+  const opts = h('textarea', { id: 'c-opts', placeholder: tr('One option per line\nPizza\nSushi\nTacos') });
+  const hint = h('p', { class: 'hint' }, tr('2 to 5 options, one per line.'));
+  const optsWrap = h('div', {}, h('label', { class: 'field', for: 'c-opts' }, tr('Answer options')), opts, hint);
   const err = h('div', { class: 'error', role: 'alert' });
 
   const syncType = () => {
     const t = typeSel.value;
     optsWrap.hidden = !(t === 'mc' || t === 'tot');
-    hint.textContent = t === 'tot' ? 'Exactly 2 options, one per line.' : '2 to 5 options, one per line.';
+    hint.textContent = t === 'tot' ? tr('Exactly 2 options, one per line.') : tr('2 to 5 options, one per line.');
   };
   typeSel.addEventListener('change', syncType);
   syncType();
 
-  const add = h('button', { class: 'btn lime', type: 'button' }, 'Add question');
+  const add = h('button', { class: 'btn lime', type: 'button' }, tr('Add question'));
   add.addEventListener('click', () => {
     err.textContent = '';
     const t = typeSel.value;
     const qtext = text.value.trim();
-    if (qtext.length < 5) { err.textContent = 'Write the question first (at least 5 characters).'; return; }
+    if (qtext.length < 5) { err.textContent = tr('Write the question first (at least 5 characters).'); return; }
     let options = null;
     if (t === 'tf') options = ['True', 'False'];
     if (t === 'mc' || t === 'tot') {
       options = opts.value.split('\n').map((o) => o.trim()).filter(Boolean);
       const [min, max] = t === 'tot' ? [2, 2] : [2, 5];
-      if (options.length < min || options.length > max) { err.textContent = t === 'tot' ? 'This or that needs exactly 2 options.' : 'Add 2 to 5 options.'; return; }
-      if (new Set(options.map((o) => o.toLowerCase())).size !== options.length) { err.textContent = 'Options must be different.'; return; }
+      if (options.length < min || options.length > max) { err.textContent = t === 'tot' ? tr('This or that needs exactly 2 options.') : tr('Add 2 to 5 options.'); return; }
+      if (new Set(options.map((o) => o.toLowerCase())).size !== options.length) { err.textContent = tr('Options must be different.'); return; }
     }
     const ok = onAdd({ custom: true, type: t, ask: qtext, options, answer: null });
     if (ok) { text.value = ''; opts.value = ''; }
   });
 
   return h('details', { class: 'card lav custom-panel' },
-    h('summary', {}, 'Write your own question'),
-    h('p', { class: 'muted' }, 'Write it the way your guesser will read it, like "What is Riya\'s dream job?". You can use {name} and we fill in your name.'),
+    h('summary', {}, tr('Write your own question')),
+    h('p', { class: 'muted' }, tr('Write it the way your guesser will read it, like "What is Riya\'s dream job?". You can use {name} and we fill in your name.')),
     h('div', { class: 'stack' },
-      h('div', {}, h('label', { class: 'field', for: 'c-type' }, 'Type'), typeSel),
-      h('div', {}, h('label', { class: 'field', for: 'c-text' }, 'Question'), text),
+      h('div', {}, h('label', { class: 'field', for: 'c-type' }, tr('Type')), typeSel),
+      h('div', {}, h('label', { class: 'field', for: 'c-text' }, tr('Question')), text),
       optsWrap, err,
-      h('p', { class: 'hint' }, 'No links, phone numbers or rude words please. Every question is checked.'),
+      h('p', { class: 'hint' }, tr('No links, phone numbers or rude words please. Every question is checked.')),
       add));
 }
 
@@ -636,9 +646,9 @@ function buildCustomPanel(onAdd) {
 function renderShare(out, name, mode) {
   const shareUrl = `${origin()}/t/${out.slug}`;
   const dashUrl = `${origin()}/d/${out.adminToken}`;
-  const msg = `Think you know me? Take my Whimsi ${modeName(mode)} test${out.round > 1 ? ' (round ' + out.round + ')' : ''}: ${shareUrl}`;
+  const msg = (out.round > 1 ? tr('Think you know me? Take my Whimsi {mode} test (round {n}):', { mode: modeName(mode), n: out.round }) : tr('Think you know me? Take my Whimsi {mode} test:', { mode: modeName(mode) })) + ' ' + shareUrl;
 
-  const shareBtn = h('button', { class: 'btn primary', type: 'button' }, 'Share');
+  const shareBtn = h('button', { class: 'btn primary', type: 'button' }, tr('Share'));
   shareBtn.addEventListener('click', async () => {
     if (navigator.share) {
       try { await navigator.share({ title: 'Whimsi', text: msg }); } catch { /* cancelled */ }
@@ -650,26 +660,26 @@ function renderShare(out, name, mode) {
   app.replaceChildren(
     h('section', { class: 'section center' },
       stk('star', 'lg'),
-      h('h2', {}, 'your test is ', h('em', {}, 'live')),
-      h('p', { class: 'muted' }, `Send this link to the people who think they know you, ${name}.`),
+      h('h2', {}, tr('your test is '), h('em', {}, tr('live'))),
+      h('p', { class: 'muted' }, tr('Send this link to the people who think they know you, {name}.', { name })),
       h('div', { class: 'share-grid' },
         h('div', { class: 'card teal' },
-          h('label', { class: 'field', for: 'share-url' }, 'Share link (public)'),
+          h('label', { class: 'field', for: 'share-url' }, tr('Share link (public)')),
           h('div', { class: 'copy-row' },
             h('input', { type: 'text', id: 'share-url', readonly: true, value: shareUrl }),
-            h('button', { class: 'btn', type: 'button', onclick: () => copyText(shareUrl) }, 'Copy')),
+            h('button', { class: 'btn', type: 'button', onclick: () => copyText(shareUrl) }, tr('Copy'))),
           h('div', { class: 'row', style: 'margin-top:14px' },
             shareBtn,
             h('a', { class: 'btn lime', href: 'https://wa.me/?text=' + encodeURIComponent(msg), target: '_blank', rel: 'noopener noreferrer' }, 'WhatsApp'),
-            h('a', { class: 'btn', href: '/t/' + out.slug, 'data-link': true }, 'Preview'))),
+            h('a', { class: 'btn', href: '/t/' + out.slug, 'data-link': true }, tr('Preview')))),
         h('div', { class: 'card pink' },
-          h('label', { class: 'field', for: 'dash-url' }, 'Your private dashboard link'),
-          h('p', { class: 'muted' }, 'There are no accounts, so this link is the only way back to your results. Save it and keep it to yourself. We also remember it in this browser.'),
+          h('label', { class: 'field', for: 'dash-url' }, tr('Your private dashboard link')),
+          h('p', { class: 'muted' }, tr('There are no accounts, so this link is the only way back to your results. Save it and keep it to yourself. We also remember it in this browser.')),
           h('div', { class: 'copy-row' },
             h('input', { type: 'text', id: 'dash-url', readonly: true, value: dashUrl }),
-            h('button', { class: 'btn', type: 'button', onclick: () => copyText(dashUrl) }, 'Copy')),
+            h('button', { class: 'btn', type: 'button', onclick: () => copyText(dashUrl) }, tr('Copy'))),
           h('div', { class: 'row', style: 'margin-top:14px' },
-            h('a', { class: 'btn sun', href: '/d/' + out.adminToken, 'data-link': true }, 'Open dashboard')))))
+            h('a', { class: 'btn sun', href: '/d/' + out.adminToken, 'data-link': true }, tr('Open dashboard'))))))
   );
   window.scrollTo(0, 0);
   focusMain();
@@ -686,13 +696,13 @@ async function renderPlay(slug) {
   let index = -1;
 
   // In a head-to-head reply the opponent is expected to play under the name used on the first test.
-  const nameInput = h('input', { type: 'text', maxlength: '24', placeholder: 'Your first name', value: test.versus ? test.versus.opponentName : store.get('whimsi_guesser', ''), autocomplete: 'given-name', id: 'guesser-name' });
+  const nameInput = h('input', { type: 'text', maxlength: '24', placeholder: tr('Your first name'), value: test.versus ? test.versus.opponentName : store.get('whimsi_guesser', ''), autocomplete: 'given-name', id: 'guesser-name' });
 
   function intro() {
     const err = h('div', { class: 'error', role: 'alert' });
     const go = () => {
       const g = nameInput.value.trim();
-      if (!g) { err.textContent = 'Tell us your name first.'; nameInput.focus(); return; }
+      if (!g) { err.textContent = tr('Tell us your name first.'); nameInput.focus(); return; }
       store.set('whimsi_guesser', g);
       index = 0;
       draw();
@@ -701,19 +711,19 @@ async function renderPlay(slug) {
     app.replaceChildren(
       h('section', { class: 'hero' },
         deco(isCouple ? 'heart' : 'smiley', 'd1'), deco('sparkle', 'd2'), deco('bubble', 'd3'), deco('star', 'd4'), deco('flower', 'd5'), deco('cloud', 'd6'),
-        h('p', { class: 'hand' }, `${test.questions.length} questions, about 2 minutes`),
-        test.round > 1 ? h('p', {}, h('span', { class: 'pill sun' }, 'round ' + test.round)) : null,
-        h('h1', {}, 'how well do you know ', h('em', {}, name), '?'),
-        h('p', { class: 'lede' }, `${name} answered these about themselves. Guess what they picked and see your score.`),
+        h('p', { class: 'hand' }, tr('{n} questions, about 2 minutes', { n: test.questions.length })),
+        test.round > 1 ? h('p', {}, h('span', { class: 'pill sun' }, tr('round {n}', { n: test.round }))) : null,
+        h('h1', {}, tr('how well do you know '), h('em', {}, name), tr('?')),
+        h('p', { class: 'lede' }, tr('{name} answered these about themselves. Guess what they picked and see your score.', { name })),
         test.versus
           ? h('div', { class: 'card lav intro-card', style: 'margin-bottom:16px' },
               h('p', { style: 'margin:0' },
-                `${test.versus.challengerName} took ${test.versus.opponentName}'s test and got ${test.versus.challengerScore}/${test.versus.challengerTotal}. Now see how well you know ${test.versus.challengerName}. Keep the name "${test.versus.opponentName}" below to get your head-to-head.`))
+                tr('{a} took {b}\'s test and got {score}. Now see how well you know {a}. Keep the name "{b}" below to get your head-to-head.', { a: test.versus.challengerName, b: test.versus.opponentName, score: `${test.versus.challengerScore}/${test.versus.challengerTotal}` })))
           : null,
         h('div', { class: 'card teal intro-card' },
-          h('label', { class: 'field', for: 'guesser-name' }, 'Your name'), nameInput, err,
+          h('label', { class: 'field', for: 'guesser-name' }, tr('Your name')), nameInput, err,
           h('div', { class: 'row', style: 'margin-top:14px' },
-            h('button', { class: 'btn primary wide', type: 'button', onclick: go }, "Let's go"))))
+            h('button', { class: 'btn primary wide', type: 'button', onclick: go }, tr("Let's go")))))
     );
     focusMain();
   }
@@ -724,8 +734,8 @@ async function renderPlay(slug) {
     const last = index === total - 1;
     let current = answers.has(q.id) ? answers.get(q.id) : null;
 
-    const next = h('button', { class: 'btn primary', type: 'button', disabled: current == null }, last ? 'See my score' : 'Next');
-    const back = h('button', { class: 'btn ghost', type: 'button', disabled: index === 0 }, 'Back');
+    const next = h('button', { class: 'btn primary', type: 'button', disabled: current == null }, last ? tr('See my score') : tr('Next'));
+    const back = h('button', { class: 'btn ghost', type: 'button', disabled: index === 0 }, tr('Back'));
     const err = h('div', { class: 'error', role: 'alert' });
 
     const widget = answerWidget(q, current, (v) => {
@@ -760,7 +770,7 @@ async function renderPlay(slug) {
     app.replaceChildren(
       h('section', { class: 'section play-wrap' },
         deco(index % 2 ? 'star' : 'sparkle', 'd2'),
-        h('p', { class: 'hand' }, `question ${index + 1} of ${total}`),
+        h('p', { class: 'hand' }, tr('question {n} of {total}', { n: index + 1, total })),
         h('div', { class: 'progress', role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': String(total), 'aria-valuenow': String(index + 1) }, progressFill),
         h('h2', { class: 'play-q' }, q.text),
         h('div', { class: 'card' }, widget),
@@ -780,12 +790,12 @@ async function renderResult(token) {
   loading('counting your points...');
   const r = await api('/api/r/' + token);
   const link = `${origin()}/t/${r.shareSlug}`;
-  const msg = `I scored ${r.score}/${r.total} on ${r.creatorName}'s Whimsi ${modeName(r.mode)} test: ${r.tier.title}. Try it: ${link}`;
+  const msg = tr("I scored {score} on {name}'s Whimsi {mode} test: {tier}. Try it:", { score: `${r.score}/${r.total}`, name: r.creatorName, mode: modeName(r.mode), tier: tr(r.tier.title) }) + ' ' + link;
 
-  const shareBtn = h('button', { class: 'btn primary', type: 'button' }, 'Share my score');
+  const shareBtn = h('button', { class: 'btn primary', type: 'button' }, tr('Share my score'));
   shareBtn.addEventListener('click', async () => {
     if (navigator.share) {
-      try { await navigator.share({ title: 'My Whimsi score', text: msg }); } catch { /* cancelled */ }
+      try { await navigator.share({ title: tr('My Whimsi score'), text: msg }); } catch { /* cancelled */ }
     } else copyText(msg);
   });
 
@@ -794,39 +804,39 @@ async function renderResult(token) {
   app.replaceChildren(
     h('section', { class: 'section result-grid' },
       h('div', { class: 'result-summary' },
-        h('p', { class: 'hand' }, `${r.guesserName}, you took ${r.creatorName}'s test`),
+        h('p', { class: 'hand' }, tr("{a}, you took {b}'s test", { a: r.guesserName, b: r.creatorName })),
         h('span', { class: 'sticker-inline tier-sticker', 'aria-hidden': 'true' }, sticker(r.tier.sticker)),
-        h('h1', {}, r.tier.title),
+        h('h1', {}, tr(r.tier.title)),
         h('div', { class: 'score-badge' },
           h('div', { class: 'num' }, `${r.score}/${r.total}`),
-          h('div', { class: 'muted' }, `${r.tier.percent}% right`)),
-        h('p', { class: 'lede' }, r.tier.blurb),
+          h('div', { class: 'muted' }, tr('{p}% right', { p: r.tier.percent }))),
+        h('p', { class: 'lede' }, tr(r.tier.blurb)),
         r.pending
-          ? h('p', { class: 'muted' }, `${r.pending} short answer${r.pending > 1 ? 's are' : ' is'} waiting for ${r.creatorName} to judge. Your score may go up.`)
+          ? h('p', { class: 'muted' }, tr(r.pending > 1 ? '{n} short answers are waiting for {name} to judge. Your score may go up.' : '1 short answer is waiting for {name} to judge. Your score may go up.', { n: r.pending, name: r.creatorName }))
           : null,
         h('div', { class: 'row center' },
           shareBtn,
-          h('a', { class: 'btn lime', href: '/create?mode=' + r.mode, 'data-link': true }, 'Make my own test')),
+          h('a', { class: 'btn lime', href: '/create?mode=' + r.mode, 'data-link': true }, tr('Make my own test'))),
         cardActions(
-          () => window.WhimsiCards.scoreCard({ guesserName: r.guesserName, creatorName: r.creatorName, tierTitle: r.tier.title, tierSticker: r.tier.sticker, score: r.score, total: r.total, percent: r.tier.percent }),
+          () => window.WhimsiCards.scoreCard({ guesserName: r.guesserName, creatorName: r.creatorName, tierTitle: tr(r.tier.title), tierSticker: r.tier.sticker, score: r.score, total: r.total, percent: r.tier.percent }),
           'whimsi-score.png', msg),
         r.duel ? duelPanel({ name: r.duel.youName, percent: r.duel.youPercent }, { name: r.duel.themName, percent: r.duel.themPercent }, r.duel.pending) : null,
         r.isReply ? null : replyCard(r, token),
-        BMC_USERNAME ? h('p', { class: 'support-note' }, 'Had fun? Whimsi is free to play. ', supportLink('Buy me a coffee')) : null),
+        BMC_USERNAME ? h('p', { class: 'support-note' }, tr('Had fun? Whimsi is free to play. '), supportLink('Buy me a coffee')) : null),
       h('div', {},
-        h('h2', {}, 'the receipts'),
+        h('h2', {}, tr('the receipts')),
         h('ul', { class: 'breakdown' },
           r.breakdown.map((b) =>
             h('li', { class: b.status },
               h('span', { class: 'sticker-inline mark', 'aria-hidden': 'true' }, sticker(markFor[b.status])),
               h('div', { class: 'overflow-safe' },
-                h('span', { class: 'sr-only' }, b.status + '. '),
+                h('span', { class: 'sr-only' }, tr(b.status) + '. '),
                 h('div', { class: 'qt' }, b.text),
                 h('div', { class: 'ans' },
-                  `You said: ${b.yourAnswer}`,
-                  b.status === 'wrong' ? ` · ${r.creatorName} picked: ${b.correctAnswer}` : '',
-                  b.status === 'pending' ? ' · waiting for the creator' : ''),
-                b.status === 'wrong' && b.type === 'slider' ? h('div', { class: 'ans' }, 'Within 1 point counts as right.') : null))))))
+                  tr('You said: {a}', { a: b.type === 'tf' ? tr(b.yourAnswer) : b.yourAnswer }),
+                  b.status === 'wrong' ? ' · ' + tr('{name} picked: {a}', { name: r.creatorName, a: b.type === 'tf' ? tr(b.correctAnswer) : b.correctAnswer }) : '',
+                  b.status === 'pending' ? ' · ' + tr('waiting for the creator') : ''),
+                b.status === 'wrong' && b.type === 'slider' ? h('div', { class: 'ans' }, tr('Within 1 point counts as right.')) : null))))))
   );
   window.scrollTo(0, 0);
   focusMain();
@@ -836,17 +846,18 @@ async function renderResult(token) {
 
 // Save / Share buttons that render a card image on demand.
 function cardActions(build, filename, text) {
-  const mk = (label, cls, mode) => {
+  const mk = (label0, cls, mode) => {
+    const label = tr(label0);
     const b = h('button', { class: 'btn ' + cls, type: 'button' }, label);
     b.addEventListener('click', async () => {
       b.disabled = true;
-      b.textContent = 'Making card...';
+      b.textContent = tr('Making card...');
       try {
         const blob = await build();
         if (mode === 'save') { window.WhimsiCards.save(blob, filename); toast('Card saved'); }
         else if ((await window.WhimsiCards.share(blob, filename, text)) === 'saved') toast('Card saved. Post it from your gallery.');
       } catch (e) {
-        toast(e.message || 'Could not make the card.', true);
+        toast(e.message || tr('Could not make the card.'), true);
       }
       b.disabled = false;
       b.textContent = label;
@@ -867,14 +878,14 @@ function duelPanel(a, b, pending) {
     h('div', { class: 'duel-tile' + (isWinner ? ' win' : '') },
       isWinner ? stk('crown', 'sm') : null,
       h('div', { class: 'duel-name overflow-safe' }, p.name),
-      h('div', { class: 'muted overflow-safe' }, `knows ${other.name}`),
+      h('div', { class: 'muted overflow-safe' }, tr('knows {name}', { name: other.name })),
       h('div', { class: 'num' }, p.percent + '%'));
   return h('div', { class: 'card sun duel' },
-    h('span', { class: 'pill pink' }, 'head to head'),
+    h('span', { class: 'pill pink' }, tr('head to head')),
     h('div', { class: 'duel-grid' }, tileFor(a, b, win === a), tileFor(b, a, win === b)),
-    h('h3', { class: 'center overflow-safe' }, tie ? 'A dead heat' : `${win.name} knows ${lose.name} better`),
-    pending ? h('p', { class: 'hint center' }, 'Some short answers still need judging, so this could change.') : null,
-    cardActions(() => window.WhimsiCards.duelCard({ a, b }), 'whimsi-head-to-head.png', `${a.name} vs ${b.name} on Whimsi`));
+    h('h3', { class: 'center overflow-safe' }, tie ? tr('A dead heat') : tr('{a} knows {b} better', { a: win.name, b: lose.name })),
+    pending ? h('p', { class: 'hint center' }, tr('Some short answers still need judging, so this could change.')) : null,
+    cardActions(() => window.WhimsiCards.duelCard({ a, b }), 'whimsi-head-to-head.png', tr('{a} vs {b} on Whimsi', { a: a.name, b: b.name })));
 }
 
 function replyCard(r, token) {
@@ -882,9 +893,9 @@ function replyCard(r, token) {
     h('div', { class: 'row', style: 'flex-wrap:nowrap;align-items:flex-start' },
       stk('bubble'),
       h('div', {},
-        h('h3', {}, 'Your turn'),
-        h('p', { class: 'muted' }, `Make your own test so ${r.creatorName} can guess you back. Whimsi then shows who knows whom better.`))),
-    h('a', { class: 'btn primary wide', href: `/create?mode=${r.mode}&versus=${token}`, 'data-link': true }, 'Reply with my test'));
+        h('h3', {}, tr('Your turn')),
+        h('p', { class: 'muted' }, tr('Make your own test so {name} can guess you back. Whimsi then shows who knows whom better.', { name: r.creatorName })))),
+    h('a', { class: 'btn primary wide', href: `/create?mode=${r.mode}&versus=${token}`, 'data-link': true }, tr('Reply with my test')));
 }
 
 // ---------- dashboard ----------
@@ -910,12 +921,12 @@ async function renderDashboard(token) {
 
   colA.push(
     h('div', { class: 'card teal' },
-      h('label', { class: 'field', for: 'dash-share' }, 'Share link'),
+      h('label', { class: 'field', for: 'dash-share' }, tr('Share link')),
       h('div', { class: 'copy-row' },
         h('input', { type: 'text', id: 'dash-share', readonly: true, value: shareUrl }),
-        h('button', { class: 'btn', type: 'button', onclick: () => copyText(shareUrl) }, 'Copy'),
-        h('button', { class: 'btn lime', type: 'button', onclick: reload }, 'Refresh')),
-      h('p', { class: 'hint' }, 'This page is private. Anyone with this page link can see your results, so do not share it.'))
+        h('button', { class: 'btn', type: 'button', onclick: () => copyText(shareUrl) }, tr('Copy')),
+        h('button', { class: 'btn lime', type: 'button', onclick: reload }, tr('Refresh'))),
+      h('p', { class: 'hint' }, tr('This page is private. Anyone with this page link can see your results, so do not share it.')))
   );
 
   // two-way mode: head to head, or waiting for the other person
@@ -923,9 +934,9 @@ async function renderDashboard(token) {
     if (d.duel.waiting) {
       colA.push(
         h('div', { class: 'card lav' },
-          h('span', { class: 'pill pink' }, 'head to head'),
-          h('h3', {}, `Waiting for ${d.duel.opponentName}`),
-          h('p', { class: 'muted overflow-safe' }, `You scored ${d.duel.yourScore}/${d.duel.yourTotal} on ${d.duel.opponentName}'s test. Send them your link. They should play as "${d.duel.opponentName}" so Whimsi can settle who knows whom better.`)));
+          h('span', { class: 'pill pink' }, tr('head to head')),
+          h('h3', {}, tr('Waiting for {name}', { name: d.duel.opponentName })),
+          h('p', { class: 'muted overflow-safe' }, tr('You scored {score} on {name}\'s test. Send them your link. They should play as "{name}" so Whimsi can settle who knows whom better.', { score: `${d.duel.yourScore}/${d.duel.yourTotal}`, name: d.duel.opponentName }))));
     } else {
       colA.push(duelPanel(
         { name: d.duel.opponentName, percent: d.duel.opponentPercent },
@@ -938,35 +949,35 @@ async function renderDashboard(token) {
   if (d.replies && d.replies.length) {
     colA.push(
       h('div', { class: 'card pink' },
-        h('h3', {}, 'Replies to your test'),
+        h('h3', {}, tr('Replies to your test')),
         d.replies.map((rp) =>
           h('div', { class: 'row between', style: 'margin-top:10px' },
-            h('span', { class: 'overflow-safe' }, rp.taken ? `${rp.from} made a test for you. You played it.` : `${rp.from} made a test for you.`),
-            rp.taken ? null : h('a', { class: 'btn small primary', href: '/t/' + rp.shareSlug, 'data-link': true }, 'Take it')))));
+            h('span', { class: 'overflow-safe' }, tr(rp.taken ? '{name} made a test for you. You played it.' : '{name} made a test for you.', { name: rp.from })),
+            rp.taken ? null : h('a', { class: 'btn small primary', href: '/t/' + rp.shareSlug, 'data-link': true }, tr('Take it'))))));
   }
 
   if (d.winner) {
     colA.push(
       h('div', { class: 'card sun winner' },
         stk('crown', 'lg'),
-        h('p', { class: 'hand' }, 'knows you best'),
+        h('p', { class: 'hand' }, tr('knows you best')),
         h('h2', { class: 'overflow-safe' }, d.winner.name),
-        h('p', { style: 'margin:0' }, `${d.winner.score}/${d.winner.total} · ${d.winner.tier.title}`),
+        h('p', { style: 'margin:0' }, `${d.winner.score}/${d.winner.total} · ${tr(d.winner.tier.title)}`),
         cardActions(
-          () => window.WhimsiCards.winnerCard({ winnerName: d.winner.name, creatorName: d.creatorName, score: d.winner.score, total: d.winner.total, tierTitle: d.winner.tier.title }),
-          'whimsi-winner.png', `${d.winner.name} knows ${d.creatorName} best on Whimsi`))
+          () => window.WhimsiCards.winnerCard({ winnerName: d.winner.name, creatorName: d.creatorName, score: d.winner.score, total: d.winner.total, tierTitle: tr(d.winner.tier.title) }),
+          'whimsi-winner.png', tr('{a} knows {b} best on Whimsi', { a: d.winner.name, b: d.creatorName })))
     );
   }
 
   if (d.guesserCount) {
     colA.push(
       h('div', {},
-        h('h2', {}, `leaderboard (${d.guesserCount})`),
+        h('h2', {}, tr('leaderboard ({n})', { n: d.guesserCount })),
         h('ol', { class: 'board' },
           d.leaderboard.map((g) =>
             h('li', {},
               h('span', { class: 'rank' }, String(g.rank)),
-              h('div', { class: 'overflow-safe' }, h('strong', {}, g.name), h('div', { class: 'muted' }, `${g.tier.title}${g.pending ? ` · ${g.pending} pending` : ''}`)),
+              h('div', { class: 'overflow-safe' }, h('strong', {}, g.name), h('div', { class: 'muted' }, tr(g.tier.title) + (g.pending ? ' · ' + tr('{n} pending', { n: g.pending }) : ''))),
               h('strong', {}, `${g.score}/${g.total}`)))))
     );
   }
@@ -974,15 +985,15 @@ async function renderDashboard(token) {
   if (d.pendingReview.length) {
     colA.push(
       h('div', {},
-        h('h2', {}, 'needs your ruling'),
-        h('p', { class: 'muted' }, 'These short answers were not an obvious match. You decide.'),
+        h('h2', {}, tr('needs your ruling')),
+        h('p', { class: 'muted' }, tr('These short answers were not an obvious match. You decide.')),
         d.pendingReview.map((p) =>
           h('div', { class: 'review-item' },
-            h('div', { class: 'muted' }, `${p.guesser} on: ${p.question}`),
-            h('div', {}, h('strong', {}, `Their answer: ${p.given}`), `  ·  yours: ${p.correctAnswer}`),
+            h('div', { class: 'muted' }, tr('{name} on: {q}', { name: p.guesser, q: p.question })),
+            h('div', {}, h('strong', {}, tr('Their answer: {a}', { a: p.given })), '  ·  ' + tr('yours: {a}', { a: p.correctAnswer })),
             h('div', { class: 'row', style: 'margin-top:10px' },
-              h('button', { class: 'btn small lime', type: 'button', onclick: () => grade(p.answerId, true) }, 'Count it'),
-              h('button', { class: 'btn small', type: 'button', onclick: () => grade(p.answerId, false) }, 'Not a match')))))
+              h('button', { class: 'btn small lime', type: 'button', onclick: () => grade(p.answerId, true) }, tr('Count it')),
+              h('button', { class: 'btn small', type: 'button', onclick: () => grade(p.answerId, false) }, tr('Not a match'))))))
     );
   }
 
@@ -991,13 +1002,13 @@ async function renderDashboard(token) {
       h('div', { class: 'row', style: 'flex-wrap:nowrap;align-items:flex-start' },
         stk('sparkle'),
         h('div', {},
-          h('h3', {}, 'Round 2'),
+          h('h3', {}, tr('Round 2')),
           h('p', { class: 'muted' }, d.canRound2
-            ? 'Whimsi reads how everyone did and suggests six sharper questions on what your guessers missed.'
-            : 'Get at least one guesser first. Round 2 questions are built from how people did.'))),
+            ? tr('Whimsi reads how everyone did and suggests six sharper questions on what your guessers missed.')
+            : tr('Get at least one guesser first. Round 2 questions are built from how people did.')))),
       d.canRound2
-        ? h('a', { class: 'btn primary wide', href: `/d/${token}/round2`, 'data-link': true }, 'Build round ' + (d.round + 1))
-        : h('button', { class: 'btn wide', type: 'button', disabled: true }, 'Waiting for a guesser'))
+        ? h('a', { class: 'btn primary wide', href: `/d/${token}/round2`, 'data-link': true }, tr('Build round {n}', { n: d.round + 1 }))
+        : h('button', { class: 'btn wide', type: 'button', disabled: true }, tr('Waiting for a guesser')))
   );
 
   colA.push(deleteBox(token));
@@ -1009,58 +1020,58 @@ async function renderDashboard(token) {
     colB.push(
       h('div', { class: 'card center' },
         stk('cloud', 'lg'),
-        h('h3', {}, 'No guesses yet'),
-        h('p', { class: 'muted' }, 'Send your link to someone. Scores, insights and topic charts show up here.'))
+        h('h3', {}, tr('No guesses yet')),
+        h('p', { class: 'muted' }, tr('Send your link to someone. Scores, insights and topic charts show up here.')))
     );
   } else {
     colB.push(
       h('div', { class: 'tiles' },
-        tile(String(d.guesserCount), d.guesserCount === 1 ? 'guesser' : 'guessers'),
-        tile(d.overview.averagePercent + '%', 'average score'),
-        tile(`${d.overview.bestScore}/${d.totalQuestions}`, 'best score'))
+        tile(String(d.guesserCount), tr(d.guesserCount === 1 ? 'guesser' : 'guessers')),
+        tile(d.overview.averagePercent + '%', tr('average score')),
+        tile(`${d.overview.bestScore}/${d.totalQuestions}`, tr('best score')))
     );
 
     if (d.insights.length) {
       colB.push(
         h('div', {},
-          h('h2', {}, 'what we noticed'),
-          d.lowData ? h('p', { class: 'muted' }, 'Early read: patterns firm up once 3 or more people have guessed.') : null,
+          h('h2', {}, tr('what we noticed')),
+          d.lowData ? h('p', { class: 'muted' }, tr('Early read: patterns firm up once 3 or more people have guessed.')) : null,
           h('div', { class: 'card' },
             d.insights.map((ins) =>
               h('div', { class: 'insight' },
                 stk(INSIGHT_STICKER[ins.kind] || 'star'),
-                h('div', { class: 'overflow-safe' }, h('h4', {}, ins.title), h('p', {}, ins.text))))))
+                h('div', { class: 'overflow-safe' }, h('h4', {}, tr(ins.title)), h('p', {}, trVars(ins.tpl, ins.vars, ins.text)))))))
       );
     }
 
     if (d.topics.length) {
       colB.push(
         h('div', {},
-          h('h2', {}, 'how well they know each side of you'),
+          h('h2', {}, tr('how well they know each side of you')),
           h('div', { class: 'card' },
-            d.topics.slice().sort((a, b) => b.percent - a.percent).map((t) =>
+            d.topics.slice().sort((a, b) => b.percent - a.percent).map((tp) =>
               h('div', {},
                 h('div', { class: 'topic-row' },
-                  h('strong', {}, t.label),
-                  h('span', { class: 'muted' }, `${t.percent}% · ${t.questions} ${t.questions === 1 ? 'question' : 'questions'}`)),
-                bar(t.percent, 'teal', `${t.label}: ${t.percent}%`)))))
+                  h('strong', {}, tr(tp.label)),
+                  h('span', { class: 'muted' }, `${tp.percent}% · ` + tr(tp.questions === 1 ? '1 question' : '{n} questions', { n: tp.questions }))),
+                bar(tp.percent, 'teal', `${tr(tp.label)}: ${tp.percent}%`)))))
       );
     }
 
     const stats = d.questionStats.slice().sort((a, b) => pct(a.right, a.attempts) - pct(b.right, b.attempts));
     colB.push(
       h('div', {},
-        h('h2', {}, 'question by question'),
-        h('p', { class: 'muted' }, 'Hardest first. Open a question to see exactly what people picked.'),
+        h('h2', {}, tr('question by question')),
+        h('p', { class: 'muted' }, tr('Hardest first. Open a question to see exactly what people picked.')),
         h('div', { class: 'card' },
           stats.map((s) => {
             const p = pct(s.right, s.attempts);
             return h('div', { class: 'stat-q' },
               h('strong', { class: 'overflow-safe' }, s.text),
-              bar(p, '', `${p}% got this right`),
+              bar(p, '', tr('{p}% got this right', { p })),
               h('div', { class: 'muted overflow-safe' },
-                `${s.right} of ${s.attempts} got it · you picked "${s.correctAnswer}"`,
-                s.topWrong ? ` · most common miss: "${s.topWrong.answer}" (${s.topWrong.count})` : ''),
+                tr('{right} of {n} got it · you picked "{a}"', { right: s.right, n: s.attempts, a: s.type === 'tf' ? tr(s.correctAnswer) : s.correctAnswer }),
+                s.topWrong ? ' · ' + tr('most common miss: "{a}" ({n})', { a: s.type === 'tf' ? tr(s.topWrong.answer) : s.topWrong.answer, n: s.topWrong.count }) : ''),
               s.distribution ? distribution(s) : null);
           })))
     );
@@ -1068,9 +1079,9 @@ async function renderDashboard(token) {
 
   app.replaceChildren(
     h('section', { class: 'section' },
-      h('span', { class: 'pill ' + (d.mode === 'couple' ? 'pink' : '') }, modeName(d.mode) + ' test'),
-      d.round > 1 ? h('span', { class: 'pill sun' }, 'round ' + d.round) : null,
-      h('h2', { class: 'overflow-safe' }, `${d.creatorName}'s `, h('em', {}, 'dashboard')),
+      h('span', { class: 'pill ' + (d.mode === 'couple' ? 'pink' : '') }, tr('{mode} test', { mode: modeName(d.mode) })),
+      d.round > 1 ? h('span', { class: 'pill sun' }, tr('round {n}', { n: d.round })) : null,
+      h('h2', { class: 'overflow-safe' }, tr("{name}'s ", { name: d.creatorName }), h('em', {}, tr('dashboard'))),
       h('div', { class: 'dash-grid' },
         h('div', { class: 'stack' }, colA),
         h('div', { class: 'stack' }, colB)))
@@ -1091,15 +1102,15 @@ function deleteBox(token) {
   }
   function draw(confirming) {
     box.replaceChildren(
-      h('h3', {}, 'Delete this test'),
+      h('h3', {}, tr('Delete this test')),
       h('p', { class: 'muted' }, confirming
-        ? 'This permanently removes the questions, every guess and all results. It cannot be undone.'
-        : 'Remove this test and everyone\'s results from Whimsi for good.'),
+        ? tr('This permanently removes the questions, every guess and all results. It cannot be undone.')
+        : tr('Remove this test and everyone\'s results from Whimsi for good.')),
       confirming
         ? h('div', { class: 'row' },
-            h('button', { class: 'btn primary', type: 'button', onclick: doDelete }, 'Yes, delete everything'),
-            h('button', { class: 'btn', type: 'button', onclick: () => draw(false) }, 'Keep it'))
-        : h('button', { class: 'btn', type: 'button', onclick: () => draw(true) }, 'Delete test'));
+            h('button', { class: 'btn primary', type: 'button', onclick: doDelete }, tr('Yes, delete everything')),
+            h('button', { class: 'btn', type: 'button', onclick: () => draw(false) }, tr('Keep it')))
+        : h('button', { class: 'btn', type: 'button', onclick: () => draw(true) }, tr('Delete test')));
   }
   draw(false);
   return box;
@@ -1116,14 +1127,14 @@ function distribution(s) {
     : Object.keys(dist).sort((a, b) => Number(a) - Number(b));
   const total = Object.values(dist).reduce((n, v) => n + v, 0) || 1;
   return h('details', {},
-    h('summary', {}, 'See all answers'),
+    h('summary', {}, tr('See all answers')),
     keys.map((k) => {
       const n = dist[k] || 0;
       const mine = k === s.correctAnswer;
       return h('div', {},
         h('div', { class: 'dist-row' + (mine ? ' mine' : '') },
-          h('strong', {}, k + (mine ? ' (your pick)' : '')), h('span', { class: 'muted' }, String(n))),
-        bar(Math.round((n / total) * 100), mine ? 'teal' : '', `${k}: ${n}`));
+          h('strong', {}, (s.type === 'tf' ? tr(k) : k) + (mine ? ' ' + tr('(your pick)') : '')), h('span', { class: 'muted' }, String(n))),
+        bar(Math.round((n / total) * 100), mine ? 'teal' : '', `${s.type === 'tf' ? tr(k) : k}: ${n}`));
     }));
 }
 
@@ -1141,7 +1152,7 @@ async function renderRound2(token) {
       items: out.questions.map((qn) => ({ ...qn, answer: null })),
       parentToken: token,
       round: out.round,
-      note: out.note,
+      note: out.noteTpl ? trVars(out.noteTpl, { focus: out.noteTopics.length ? out.noteTopics.map((x) => tr(x)).join(', ') : tr('a bit of everything') }, out.note) : out.note,
       allowStarter: false,
       regenerate: async () => { loading('Thinking of new questions...'); await load(); },
     });
@@ -1156,9 +1167,9 @@ async function renderPrivacy() {
   let cfg = { aiEnabled: false, retentionDays: 365, contactEmail: null };
   try { cfg = await api('/api/config'); } catch { /* show the defaults */ }
 
-  const section = (title, ...paras) => h('div', { class: 'card' }, h('h3', {}, title), paras.map((p) => h('p', {}, p)));
+  const section = (title, ...paras) => h('div', { class: 'card' }, h('h3', {}, tr(title)), paras.map((p) => h('p', {}, typeof p === 'string' ? tr(p) : p)));
   const keep = cfg.retentionDays
-    ? `A test that nobody has touched for ${cfg.retentionDays} days is deleted automatically, along with its results.`
+    ? tr('A test that nobody has touched for {n} days is deleted automatically, along with its results.', { n: cfg.retentionDays })
     : 'Tests are kept until their creator deletes them.';
   const ai = cfg.aiEnabled
     ? 'Round 2 uses Claude, an AI model from Anthropic. When you ask for round 2, Whimsi sends it: how well guessers did on each topic as percentages, the text of up to four questions guessers found hardest with the answer you picked, the most common wrong choice on multiple-choice questions, and a list of the questions you have already asked. It never sends guesser names or anything a guesser typed.'
@@ -1166,8 +1177,8 @@ async function renderPrivacy() {
 
   app.replaceChildren(
     h('section', { class: 'section prose' },
-      h('p', { class: 'hand' }, 'the short, honest version'),
-      h('h2', {}, 'privacy and ', h('em', {}, 'house rules')),
+      h('p', { class: 'hand' }, tr('the short, honest version')),
+      h('h2', {}, tr('privacy and '), h('em', {}, tr('house rules'))),
       h('div', { class: 'stack' },
         section('What Whimsi keeps',
           'The first names you type, the questions, your answers, everyone\'s guesses and the scores. There are no accounts, no emails and no phone numbers.',
@@ -1183,9 +1194,18 @@ async function renderPrivacy() {
         section('House rules',
           'Keep it kind and playful. No harassment, no sexual or hateful content, and no private details about other people such as phone numbers, addresses or links. Questions are checked automatically. The filter is not perfect, so please do your part.'),
         section('Questions?',
-          cfg.contactEmail ? ['Write to ', h('a', { href: 'mailto:' + cfg.contactEmail }, cfg.contactEmail), '.'] : 'Contact the person who runs this site.'))));
+          cfg.contactEmail ? [tr('Write to '), h('a', { href: 'mailto:' + cfg.contactEmail }, cfg.contactEmail), '.'] : 'Contact the person who runs this site.'))));
   focusMain();
 }
 
-if (BMC_USERNAME) document.querySelector('.topbar').append(supportLink('Buy me a coffee'));
-render();
+window.WhimsiI18n.ready.then(() => {
+  document.querySelectorAll('[data-i18n]').forEach((el) => { el.textContent = tr(el.textContent); });
+  document.getElementById('brand').setAttribute('aria-label', tr('Whimsi home'));
+  const pick = h('select', { class: 'lang-pick', 'aria-label': tr('Language') },
+    Object.entries(window.WhimsiI18n.LANGS).map(([code, label]) => h('option', { value: code, selected: code === LANG }, label)));
+  pick.addEventListener('change', () => window.WhimsiI18n.set(pick.value));
+  const extras = h('div', { class: 'top-extras' }, pick);
+  if (BMC_USERNAME) extras.append(supportLink(tr('Buy me a coffee')));
+  document.querySelector('.topbar').append(extras);
+  render();
+});

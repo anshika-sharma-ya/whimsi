@@ -391,5 +391,8 @@ input[type=range] { width: 100%; accent-color: var(--hot); height: 36px; }
 /* ----- buy me a coffee ----- */
 .btn.support { min-height: 40px; padding: 8px 16px; font-size: .85rem; background: var(--pink, #ffd1e6); }
 .btn.support .sticker-inline { width: 20px; height: 20px; }
-.topbar .btn.support { text-decoration: none; }
+.topbar .btn.support { text-decoration: none; white-space: nowrap; }
+.top-extras { display: flex; align-items: center; gap: 8px; }
+.lang-pick { font: 600 .85rem var(--sans); color: var(--ink); background: #fff; border: 2px solid var(--ink); border-radius: 999px; padding: 8px 10px; min-height: 40px; width: auto; }
+@media (max-width: 420px) { .topbar .btn.support { padding: 8px 12px; } }
 .support-note { text-align: center; color: var(--ink-soft); font-size: .9rem; display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; align-items: center; }

@@ -97,4 +97,13 @@ const BANK = [
 
 const BANK_BY_ID = new Map(BANK.map((b) => [b.id, b]));
 
-module.exports = { BANK, BANK_BY_ID };
+// Translations of the bank, by language then id: { ask, text, options }. Missing entries fall back to English.
+const I18N = require('./questions-i18n');
+const LANGS = ['en', ...Object.keys(I18N)];
+// true/false options stay 'True'/'False' in every language: the page shows them translated.
+function localize(b, lang) {
+  const tr = b && I18N[lang] && I18N[lang][b.id];
+  return tr ? { ...b, ask: tr.ask, text: tr.text, options: b.type === 'tf' ? b.options : tr.options || b.options } : b;
+}
+
+module.exports = { BANK, BANK_BY_ID, LANGS, localize };

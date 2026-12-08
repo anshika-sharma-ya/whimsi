@@ -1,5 +1,7 @@
 'use strict';
 
+const trc = (s, v) => (window.WhimsiI18n ? window.WhimsiI18n.t(s, v) : s);
+
 // Share cards: draws 1080x1920 "story" PNGs on a canvas, entirely in the browser.
 // Uses the same SVG stickers as the UI. Nothing is uploaded anywhere.
 //
@@ -135,7 +137,7 @@
 
   function footer(ctx, line) {
     ctx.textAlign = 'center';
-    const text = line || 'Think you know me? Try it';
+    const text = trc(line || 'Think you know me? Try it');
     ctx.font = `700 46px ${SANS}`;
     const host = location.host;
     const pillW = Math.max(ctx.measureText(host).width + 90, 480);
@@ -149,7 +151,7 @@
   }
 
   function toBlob(canvas) {
-    return new Promise((resolve, reject) => canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('Could not make the image.'))), 'image/png'));
+    return new Promise((resolve, reject) => canvas.toBlob((b) => (b ? resolve(b) : reject(new Error(trc('Could not make the image.')))), 'image/png'));
   }
 
   async function start(names) {
@@ -171,7 +173,7 @@
     ctx.textAlign = 'center';
     ctx.fillStyle = HOT;
     ctx.font = `700 64px ${HAND}`;
-    const intro = `${d.guesserName} took ${d.creatorName}'s test`;
+    const intro = trc("{a} took {b}'s test", { a: d.guesserName, b: d.creatorName });
     const introPx = fitFont(ctx, intro, 900, 64, HAND, '700');
     ctx.font = `700 ${introPx}px ${HAND}`;
     ctx.fillText(intro, W / 2, 310);
@@ -196,7 +198,7 @@
     ctx.fillText(`${d.score}/${d.total}`, 0, 52);
     ctx.fillStyle = '#5d5558';
     ctx.font = `500 50px ${SANS}`;
-    ctx.fillText(`${d.percent}% right`, 0, 130);
+    ctx.fillText(trc('{p}% right', { p: d.percent }), 0, 130);
     ctx.restore();
 
     drawSticker(ctx, imgs.flower, 140, 1620, 150, 10);
@@ -215,7 +217,7 @@
     ctx.textAlign = 'center';
     ctx.fillStyle = HOT;
     ctx.font = `700 78px ${HAND}`;
-    const line = `knows ${d.creatorName} best`;
+    const line = trc('knows {name} best', { name: d.creatorName });
     const linePx = fitFont(ctx, line, 900, 78, HAND, '700');
     ctx.font = `700 ${linePx}px ${HAND}`;
     ctx.fillText(line, W / 2, 930);
@@ -252,7 +254,7 @@
     ctx.textAlign = 'center';
     ctx.fillStyle = HOT;
     ctx.font = `700 76px ${HAND}`;
-    ctx.fillText('head to head', W / 2, 320);
+    ctx.fillText(trc('head to head'), W / 2, 320);
 
     const tie = d.a.percent === d.b.percent;
     const winner = tie ? null : d.a.percent > d.b.percent ? d.a : d.b;
@@ -273,7 +275,7 @@
       ctx.font = `${namePx}px ${SERIF}`;
       ctx.fillText(person.name, 0, -175);
       ctx.fillStyle = '#5d5558';
-      const sub = `knows ${other.name}`;
+      const sub = trc('knows {name}', { name: other.name });
       const subPx = fitFont(ctx, sub, inner, 40, SANS, '500');
       ctx.font = `500 ${subPx}px ${SANS}`;
       ctx.fillText(sub, 0, -108);
@@ -293,7 +295,7 @@
 
     ctx.fillStyle = INK;
     ctx.textAlign = 'center';
-    const result = tie ? 'A dead heat' : `${winner.name} knows ${loser.name} better`;
+    const result = tie ? trc('A dead heat') : trc('{a} knows {b} better', { a: winner.name, b: loser.name });
     const rpx = fitFont(ctx, result, 940, 120, SERIF);
     ctx.font = `${rpx}px ${SERIF}`;
     ctx.fillText(result, W / 2, PY + PH + 190);

@@ -18,7 +18,9 @@ const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
 const { prepare, transaction } = require('./db');
-const { BANK, BANK_BY_ID } = require('./questions');
+const { BANK, BANK_BY_ID, LANGS, localize } = require('./questions');
+const langOf = (v) => (LANGS.includes(v) ? v : 'en');
+const LANG_NAMES = { en: 'English', hi: 'Hindi', es: 'Spanish', pt: 'Portuguese', fr: 'French', id: 'Indonesian', tr: 'Turkish', ja: 'Japanese', ko: 'Korean' };
 const { cleanText, checkText } = require('./moderation');
 
 const PORT = Number(process.env.PORT) || 3000;
@@ -30,7 +32,7 @@ const TRUST_PROXY = process.env.TRUST_PROXY === '1';
 const CONTACT_EMAIL = (process.env.CONTACT_EMAIL || '').trim().slice(0, 120);
 
 const q = {
-  insertTest: prepare('INSERT INTO tests (slug, admin_token, creator_name, mode, created_at, parent_id, round, versus_attempt_id) VALUES (?,?,?,?,?,?,?,?) RETURNING id'),
+  insertTest: prepare('INSERT INTO tests (slug, admin_token, creator_name, mode, created_at, parent_id, round, versus_attempt_id, lang) VALUES (?,?,?,?,?,?,?,?,?) RETURNING id'),
   attemptById: prepare('SELECT * FROM attempts WHERE id = ?'),
   questionCount: prepare('SELECT COUNT(*) AS n FROM questions WHERE test_id = ?'),
   repliesTo: prepare('SELECT t.* FROM tests t JOIN attempts a ON a.id = t.versus_attempt_id WHERE a.test_id = ? ORDER BY t.created_at'),
@@ -224,14 +226,14 @@ function normalizeQuestionDef(item, creatorName, label) {
   return { type, text, options, tag: 'custom' };
 }
 
-function validateQuestionInput(item, creatorName, index) {
+function validateQuestionInput(item, creatorName, index, lang) {
   if (!item || typeof item !== 'object') throw bad(`Question ${index + 1} is invalid.`);
   const label = `Question ${index + 1}`;
   let def;
   let bankId = null;
 
   if (item.bankId) {
-    const b = BANK_BY_ID.get(String(item.bankId));
+    const b = localize(BANK_BY_ID.get(String(item.bankId)), lang);
     if (!b) throw bad(`${label} refers to an unknown starter question.`);
     def = { type: b.type, text: b.text.replace(/\{name\}/g, creatorName), options: b.options, tag: b.tag };
     bankId = b.id;
@@ -265,6 +267,7 @@ async function createTest(body) {
   const nameErr = checkText(creatorName, { max: 24, min: 1, label: 'Your name' });
   if (nameErr) throw bad(nameErr);
   const items = body.questions;
+  let lang = langOf(body.lang);
   if (!Array.isArray(items) || items.length < MIN_Q || items.length > MAX_Q)
     throw bad(`A test needs ${MIN_Q} to ${MAX_Q} questions.`);
 
@@ -273,6 +276,7 @@ async function createTest(body) {
     parent = (await q.testByToken.get(String(body.parentToken)));
     if (!parent) throw bad('The earlier round could not be found.');
     if (parent.mode !== mode) throw bad('Round 2 must use the same mode as round 1.');
+    lang = parent.lang || 'en';
   }
 
   // Two-way mode: this test is a reply to the test that the named attempt took.
@@ -285,7 +289,7 @@ async function createTest(body) {
     versusAttemptId = att.id;
   }
 
-  const validated = items.map((it, i) => validateQuestionInput(it, creatorName, i));
+  const validated = items.map((it, i) => validateQuestionInput(it, creatorName, i, lang));
   const seen = new Set();
   for (const v of validated) {
     const key = v.text.toLowerCase();
@@ -297,7 +301,7 @@ async function createTest(body) {
   const adminToken = makeToken();
   const round = parent ? Math.min(parent.round + 1, 99) : 1;
   await transaction(async (c) => {
-    const { id: testId } = await q.insertTest.on(c).run(slug, adminToken, creatorName, mode, Date.now(), parent ? parent.id : null, round, versusAttemptId);
+    const { id: testId } = await q.insertTest.on(c).run(slug, adminToken, creatorName, mode, Date.now(), parent ? parent.id : null, round, versusAttemptId, lang);
     for (const [i, v] of validated.entries()) {
       await q.insertQuestion.on(c).run(testId, i, v.type, v.text, v.options ? JSON.stringify(v.options) : null, v.answer, v.bankId, v.tag);
     }
@@ -480,6 +484,8 @@ function buildInsights({ mode, guesserCount, questionStats, topics }) {
       kind: 'hard',
       title: 'Hardest to guess',
       text: `"${hardest.text}" only ${hardest.right} of ${hardest.attempts} got right. You picked "${hardest.correctAnswer}".`,
+      tpl: '"{q}" only {right} of {n} got right. You picked "{pick}".',
+      vars: { q: hardest.text, right: hardest.right, n: hardest.attempts, pick: hardest.correctAnswer },
     });
   }
 
@@ -489,6 +495,8 @@ function buildInsights({ mode, guesserCount, questionStats, topics }) {
       kind: 'easy',
       title: 'Everyone knew',
       text: `All ${allKnew[0].attempts} guessers nailed "${allKnew[0].text}"${allKnew.length > 1 ? `, plus ${allKnew.length - 1} more` : ''}.`,
+      tpl: allKnew.length > 1 ? 'All {n} guessers nailed "{q}", plus {more} more.' : 'All {n} guessers nailed "{q}".',
+      vars: { n: allKnew[0].attempts, q: allKnew[0].text, more: allKnew.length - 1 },
     });
   }
 
@@ -501,6 +509,8 @@ function buildInsights({ mode, guesserCount, questionStats, topics }) {
       kind: 'mixup',
       title: 'Most common mix-up',
       text: `${m.topWrong.count} ${m.topWrong.count === 1 ? 'guesser' : 'guessers'} said "${m.topWrong.answer}" for "${m.text}", but you picked "${m.correctAnswer}".`,
+      tpl: m.topWrong.count === 1 ? '1 guesser said "{wrong}" for "{q}", but you picked "{pick}".' : '{n} guessers said "{wrong}" for "{q}", but you picked "{pick}".',
+      vars: { n: m.topWrong.count, wrong: m.topWrong.answer, q: m.text, pick: m.correctAnswer },
     });
   }
 
@@ -513,6 +523,8 @@ function buildInsights({ mode, guesserCount, questionStats, topics }) {
         kind: 'topics',
         title: 'Where you are an open book',
         text: `Guessers know your ${strong.label.toLowerCase()} (${strong.percent}%) far better than your ${weak.label.toLowerCase()} (${weak.percent}%).`,
+        tpl: 'Guessers know your {strong} ({sp}%) far better than your {weak} ({wp}%).',
+        vars: { strong: strong.label, sp: strong.percent, weak: weak.label, wp: weak.percent },
       });
     }
   }
@@ -717,7 +729,7 @@ function pickFromBank(test, topics, used) {
   return chosen;
 }
 
-const toBuilderBankItem = (b) => ({ id: b.id, type: b.type, ask: b.ask, options: b.options, tag: b.tag, stats: publicStats(bankStats().get(b.id)) });
+const toBuilderBankItem = (b0, lang) => { const b = localize(b0, lang); return { id: b.id, type: b.type, ask: b.ask, options: b.options, tag: b.tag, stats: publicStats(bankStats().get(b.id)) }; };
 
 async function askClaude(summary) {
   const apiKey = process.env.ANTHROPIC_API_KEY;
@@ -736,6 +748,7 @@ async function askClaude(summary) {
     '- type is one of: mc (3 to 5 options), tot (exactly 2 options), tf (no options), slider (1 to 10 scale, no options), text (short answer, no options).\n' +
     '- Keep each question under 110 characters and each option under 35 characters. Light, kind, playful. No links, no contact details, no questions about money, health, religion, politics, or anything intimate.\n' +
     '- Use a mix of types.\n' +
+    (summary.language && summary.language !== 'English' ? `- Write every question and option in ${summary.language}, keeping the {name} placeholder as is.\n` : '') +
     'Output shape: {"questions":[{"type":"mc","text":"...","options":["...","..."]}]}\n\n' +
     'DATA:\n' + JSON.stringify(summary);
 
@@ -782,6 +795,7 @@ async function suggestRound2(adminToken) {
     try {
       const summary = {
         mode: test.mode,
+        language: LANG_NAMES[test.lang] || 'English',
         guesserCount: dash.guesserCount,
         averagePercent: dash.overview.averagePercent,
         topicAccuracy: dash.topics.map((t) => ({ topic: t.label, percent: t.percent })),
@@ -820,7 +834,7 @@ async function suggestRound2(adminToken) {
   if (questions.length < ROUND2_COUNT) {
     const need = ROUND2_COUNT - questions.length;
     const picks = pickFromBank(test, dash.topics, used).slice(0, need);
-    questions.push(...picks.map(toBuilderBankItem));
+    questions.push(...picks.map((b) => toBuilderBankItem(b, test.lang)));
     if (source === 'ai' && picks.length) source = 'mixed';
   }
   if (!questions.length) throw bad('You have used every starter question. Write a few of your own instead.');
@@ -837,7 +851,13 @@ async function suggestRound2(adminToken) {
         ? `Mostly written by Claude from your results, topped up from the Whimsi question bank. Guessers struggled most with: ${focus}.`
         : `Picked from the Whimsi question bank, leaning toward what your guessers missed: ${bankFocusText}.`;
 
-  return { source, note, creatorName: test.creator_name, mode: test.mode, round: test.round + 1, questions };
+  const noteTpl = {
+    ai: 'Written by Claude from your results. Guessers struggled most with: {focus}.',
+    mixed: 'Mostly written by Claude from your results, topped up from the Whimsi question bank. Guessers struggled most with: {focus}.',
+    bank: 'Picked from the Whimsi question bank, leaning toward what your guessers missed: {focus}.',
+  }[source];
+  const noteTopics = source === 'bank' ? dash.topics.slice(0, 3).filter((t) => pickedTags.has(t.tag)).map((t) => t.label) : weakTopics;
+  return { source, note, noteTpl, noteTopics, creatorName: test.creator_name, mode: test.mode, round: test.round + 1, questions };
 }
 
 // ---------- rate limiting (in memory, per IP) ----------
@@ -965,7 +985,8 @@ async function handleApi(req, res, pathname, ip) {
     const url = new URL(req.url, 'http://x');
     const mode = url.searchParams.get('mode');
     if (!MODES.includes(mode)) throw bad('Unknown mode.');
-    const items = BANK.filter((b) => b.mode === mode).map(toBuilderBankItem);
+    const lang = langOf(url.searchParams.get('lang'));
+    const items = BANK.filter((b) => b.mode === mode).map((b) => toBuilderBankItem(b, lang));
     return send(res, 200, { questions: items, defaults: pickDefaults(mode) });
   }
 
@@ -974,7 +995,8 @@ async function handleApi(req, res, pathname, ip) {
     const stats = bankStats();
     const rows = BANK.map((b) => ({ b, st: stats.get(b.id) })).filter((x) => x.st && x.st.enough);
     if (rows.length < 3) return send(res, 200, { trickiest: [], easiest: [] });
-    const shape = (x) => ({ ask: x.b.ask, mode: x.b.mode, rightPercent: x.st.rightPercent, guesses: x.st.resolved });
+    const lang = langOf(new URL(req.url, 'http://x').searchParams.get('lang'));
+    const shape = (x) => ({ ask: localize(x.b, lang).ask, mode: x.b.mode, rightPercent: x.st.rightPercent, guesses: x.st.resolved });
     const byRate = rows.slice().sort((a, b) => a.st.rightPercent - b.st.rightPercent || b.st.resolved - a.st.resolved);
     return send(res, 200, {
       trickiest: byRate.slice(0, 3).map(shape),
