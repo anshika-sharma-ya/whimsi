@@ -1,0 +1,882 @@
+{
+"ui": [
+"No se puede conectar con el servidor. Revisa tu conexión.",
+"Algo salió mal.",
+"cargando algo bonito...",
+"Ese enlace se fue de aventura y nunca volvió.",
+"Volver al inicio",
+"el jueguito para tu gente favorita",
+"Responde unas preguntas sobre ti, comparte el enlace y mira cómo tu amigo o pareja intenta adivinar.",
+"Test de amistad",
+"Test de pareja",
+"cuatro pasos, cero registros",
+"Responde sobre ti",
+"Elige entre las preguntas iniciales o escribe las tuyas. Unas diez es perfecto.",
+"Comparte tu enlace",
+"Envíalo por WhatsApp, Instagram, donde sea. Nadie necesita cuenta.",
+"Mira quién gana",
+"Recibe un nivel de puntuación, un desglose y una tabla privada con todos los que jugaron.",
+"Juega la ronda 2",
+"Whimsi ve cómo les fue a quienes adivinaron y escribe preguntas más afiladas para otra ronda.",
+"elige tu test",
+"Para mejores amigos, compañeros de piso y el chat del grupo. ¿Quién presta atención de verdad?",
+"Para parejas y crushes. ¿Tu persona conoce tu lenguaje del amor?",
+"tus tests",
+"ronda {n}",
+"Mi test",
+"Abrir panel",
+"({n} intentos)",
+"lo que la gente no logra adivinar del otro",
+"las más difíciles",
+"las más fáciles",
+"Totales anónimos de todos los tests de Whimsi. Nunca nombres.",
+"¡Lo clavaste! Ahora imagina diez de estas sobre ti.",
+"Casi. Mira eligió {pick}. Esa es la gracia.",
+"Otra",
+"Tu respuesta",
+"Hacer el mío",
+"prueba una",
+"Elige un número del 1 al 10",
+"Escribe una respuesta corta",
+"Respuesta corta",
+"Que sea corta. Las respuestas parecidas cuentan; si no, decide quien creó el test.",
+"Cara a cara con {name}: responde esto sobre ti y luego envíale el enlace. Cuando {name} haga tu test, Whimsi mostrará quién conoce mejor a quién.",
+"paso uno",
+"¿qué tipo de test?",
+"¿Qué tan bien te conocen tus amigos?",
+"¿Tu persona conoce tu lenguaje del amor?",
+"tú",
+"Tu nombre",
+"{a} de {n} respondidas",
+"Cambiar",
+"Quitar pregunta {n}",
+"Quitar esta pregunta",
+"sugerida",
+"{n} intentos en todos los tests de Whimsi",
+"{p}% la aciertan",
+"Primero escribe tu nombre.",
+"A la pregunta {n} todavía le falta tu respuesta.",
+"Test de {mode} de {name}",
+"Crear ronda 2",
+"Crear mi test",
+"Nuevas sugerencias",
+"test de {mode}",
+"Responde cada pregunta nueva sobre ti. Mismas reglas: compártelo y compara con la ronda 1.",
+"Responde cada pregunta sobre ti. Luego tu persona adivina lo que elegiste.",
+"Tu nombre",
+"Preguntas",
+"Añadir pregunta inicial",
+"Opción múltiple",
+"Esto o aquello",
+"Verdadero o falso",
+"Escala del 1 al 10",
+"¿Cuál es mi canción de karaoke favorita?",
+"Una opción por línea\nPizza\nSushi\nTacos",
+"De 2 a 5 opciones, una por línea.",
+"Opciones de respuesta",
+"Exactamente 2 opciones, una por línea.",
+"Añadir pregunta",
+"Primero escribe la pregunta (al menos 5 caracteres).",
+"Esto o aquello necesita exactamente 2 opciones.",
+"Añade de 2 a 5 opciones.",
+"Las opciones deben ser distintas.",
+"Escribe tu propia pregunta",
+"Escríbela como la leerá quien adivina, por ejemplo \"¿Cuál es el trabajo soñado de Riya?\". Puedes usar {name} y pondremos tu nombre.",
+"Tipo",
+"Pregunta",
+"Sin enlaces, números de teléfono ni groserías, por favor. Revisamos cada pregunta.",
+"¿Crees que me conoces? Haz mi test de {mode} en Whimsi (ronda {n}):",
+"¿Crees que me conoces? Haz mi test de {mode} en Whimsi:",
+"Compartir",
+"Envía este enlace a quienes creen que te conocen, {name}.",
+"Enlace para compartir (público)",
+"Copiar",
+"Vista previa",
+"Tu enlace privado al panel",
+"No hay cuentas, así que este enlace es la única forma de volver a tus resultados. Guárdalo y no lo compartas. También lo recordamos en este navegador.",
+"Primero dinos tu nombre.",
+"{n} preguntas, unos 2 minutos",
+"{name} respondió esto sobre sí. Adivina qué eligió y mira tu puntuación.",
+"{a} hizo el test de {b} y sacó {score}. Ahora mira qué tan bien conoces a {a}. Deja el nombre \"{b}\" abajo para ver el cara a cara.",
+"¡Vamos!",
+"Ver mi puntuación",
+"Siguiente",
+"Atrás",
+"pregunta {n} de {total}",
+"Saqué {score} en el test de {mode} de {name} en Whimsi: {tier}. Pruébalo:",
+"Compartir mi puntuación",
+"Mi puntuación en Whimsi",
+"{a}, hiciste el test de {b}",
+"{p}% acertadas",
+"{n} respuestas cortas esperan que {name} decida. Tu puntuación puede subir.",
+"1 respuesta corta espera que {name} decida. Tu puntuación puede subir.",
+"Crear mi propio test",
+"¿Te divertiste? Whimsi es gratis. ",
+"las pruebas",
+"Dijiste: {a}",
+"{name} eligió: {a}",
+"esperando a quien creó el test",
+"A 1 punto o menos cuenta como acierto.",
+"Creando tarjeta...",
+"No se pudo crear la tarjeta.",
+"conoce a {name}",
+"cara a cara",
+"Empate total",
+"{a} conoce mejor a {b}",
+"Aún hay respuestas cortas por decidir, así que esto puede cambiar.",
+"{a} vs {b} en Whimsi",
+"Tu turno",
+"Crea tu propio test para que {name} también te adivine. Whimsi mostrará quién conoce mejor a quién.",
+"Responder con mi test",
+"Enlace para compartir",
+"Actualizar",
+"Esta página es privada. Cualquiera con este enlace puede ver tus resultados, así que no lo compartas.",
+"Esperando a {name}",
+"Sacaste {score} en el test de {name}. Envíale tu enlace. Debe jugar como \"{name}\" para que Whimsi decida quién conoce mejor a quién.",
+"Respuestas a tu test",
+"{name} hizo un test para ti. Ya lo jugaste.",
+"{name} hizo un test para ti.",
+"Hacerlo",
+"quien mejor te conoce",
+"{a} es quien mejor conoce a {b} en Whimsi",
+"clasificación ({n})",
+"{n} pendientes",
+"necesitan tu veredicto",
+"Estas respuestas cortas no coincidían claramente. Tú decides.",
+"{name} en: {q}",
+"Su respuesta: {a}",
+"la tuya: {a}",
+"Contarla",
+"No coincide",
+"Ronda 2",
+"Whimsi ve cómo les fue a todos y sugiere seis preguntas más afiladas sobre lo que fallaron.",
+"Primero consigue al menos una persona que adivine. Las preguntas de la ronda 2 salen de cómo les fue.",
+"Crear ronda {n}",
+"Esperando a alguien que adivine",
+"Aún no hay respuestas",
+"Envía tu enlace a alguien. Aquí aparecerán puntuaciones, ideas y gráficos por tema.",
+"persona",
+"personas",
+"puntuación media",
+"mejor puntuación",
+"lo que notamos",
+"Primera lectura: los patrones se aclaran cuando juegan 3 o más personas.",
+"qué tan bien conocen cada lado de ti",
+"1 pregunta",
+"{n} preguntas",
+"pregunta por pregunta",
+"Las más difíciles primero. Abre una pregunta para ver qué eligió cada quien.",
+"{p}% la acertó",
+"{right} de {n} acertaron · elegiste \"{a}\"",
+"fallo más común: \"{a}\" ({n})",
+"Borrar este test",
+"Esto borra para siempre las preguntas, cada respuesta y todos los resultados. No se puede deshacer.",
+"Borra este test y los resultados de todos de Whimsi para siempre.",
+"Sí, borrar todo",
+"Conservarlo",
+"Borrar test",
+"Ver todas las respuestas",
+"(tu elección)",
+"un poco de todo",
+"Un test que nadie ha tocado en {n} días se borra automáticamente, junto con sus resultados.",
+"la versión corta y honesta",
+"Escribe a ",
+"Invítame un café",
+"Copiado",
+"No se pudo copiar. Selecciona el texto y cópialo a mano.",
+"No quedan preguntas iniciales para cambiar.",
+"Un test necesita al menos 5 preguntas.",
+"El máximo son 15 preguntas.",
+"Ya usaste todas las preguntas iniciales.",
+"Pregunta añadida",
+"Tarjeta guardada",
+"Tarjeta guardada. Publícala desde tu galería.",
+"Test borrado",
+"contando tus puntos...",
+"abriendo tu panel...",
+"Whimsi está leyendo tus resultados...",
+"Pensando en preguntas nuevas...",
+"Página no encontrada",
+"Ups",
+"Guardar tarjeta",
+"Compartir tarjeta",
+"Qué guarda Whimsi",
+"Conteo de visitas",
+"Quién puede ver qué",
+"Totales anónimos",
+"IA y ronda 2",
+"Guardar y borrar",
+"Reglas de la casa",
+"¿Preguntas?",
+"Los nombres de pila que escribes, las preguntas, tus respuestas, las respuestas de todos y las puntuaciones. No hay cuentas, ni correos, ni números de teléfono.",
+"Tu dirección IP se guarda en memoria un rato para frenar el spam. No se guarda con tu test. Quien aloje este sitio puede tener sus propios registros del servidor.",
+"Whimsi usa Vercel Web Analytics para contar visitas y visitantes. No usa cookies ni te identifica. Los enlaces a tests, resultados y paneles se recortan a su tipo antes de contarse, así que la parte privada de un enlace nunca se envía.",
+"El enlace para compartir muestra las preguntas y el nombre de quien creó el test, nunca las respuestas. Un enlace de resultado muestra el desglose de una persona, con las respuestas correctas. El enlace privado al panel muestra todo sobre un test, así que trátalo como una contraseña.",
+"Solo para las preguntas iniciales incluidas, Whimsi suma cuántas respuestas fueron correctas. Así puede decirte si una pregunta es difícil o fácil, y elegir mejores. Estos totales no tienen nombres y nunca incluyen preguntas que escribiste ni nada que hayas tecleado.",
+"Sé amable y juguetón. Nada de acoso, contenido sexual o de odio, ni datos privados de otras personas como teléfonos, direcciones o enlaces. Las preguntas se revisan automáticamente. El filtro no es perfecto, así que pon de tu parte.",
+"No se pudo crear la imagen.",
+"{a} hizo el test de {b}",
+"es quien mejor conoce a {name}",
+"¿Cuál es la comida reconfortante favorita de Mira?",
+"Pizza",
+"Biryani",
+"Fideos",
+"Postres",
+"¿Mira es de mañanas o de noches?",
+"De mañanas",
+"De noches",
+"¿Qué es lo más probable que esté haciendo Mira a las 2 a. m.?",
+"Viendo reels",
+"Asaltando la nevera",
+"Pensando de más",
+"Durmiendo",
+"opción múltiple",
+"esto o aquello",
+"verdadero o falso",
+"escala del 1 al 10",
+"respuesta corta",
+"haz el test",
+"comparte el enlace",
+"mira quién gana",
+"juega la ronda 2",
+"Amistad incondicional",
+"Lo conoces mejor que nadie. Objetivos de amistad.",
+"Mejor amistad certificada",
+"¡Muy bien! Te fijas en los pequeños detalles.",
+"Buena amistad, aún aprendiendo",
+"Nada mal. Unas cuantas quedadas más y lo bordas.",
+"Energía de conocidos",
+"Hubo algo de suerte por ahí. ¡Toca ponerse al día!",
+"Desconocidos disfrazados",
+"Giro inesperado: ¿quiénes son ustedes? Empiecen de nuevo con un café.",
+"Nivel alma gemela",
+"Prácticamente le lees la mente. Qué tierno.",
+"Pareja poderosa",
+"De verdad conoces a tu persona. ¡Faltan unos detalles!",
+"Dulce y creciendo",
+"Un gran comienzo. ¿Una cita para llenar los huecos?",
+"Les hace falta una cita",
+"Mmm. Toca hacer más preguntas y escuchar las respuestas.",
+"Espera, ¿quién eres?",
+"¿Se acaban de conocer? Pues a empezar de nuevo.",
+"La más difícil de adivinar",
+"Todos lo sabían",
+"La confusión más común",
+"Donde eres un libro abierto",
+"En \"{q}\" solo {right} de {n} acertaron. Elegiste \"{pick}\".",
+"Las {n} personas acertaron \"{q}\", y {more} más.",
+"Las {n} personas acertaron \"{q}\".",
+"1 persona dijo \"{wrong}\" en \"{q}\", pero elegiste \"{pick}\".",
+"{n} personas dijeron \"{wrong}\" en \"{q}\", pero elegiste \"{pick}\".",
+"Conocen tu lado de {strong} ({sp}%) mucho mejor que tu lado de {weak} ({wp}%).",
+"Escritas por Claude a partir de tus resultados. Lo que más costó: {focus}.",
+"Casi todas escritas por Claude a partir de tus resultados, completadas con el banco de preguntas de Whimsi. Lo que más costó: {focus}.",
+"Elegidas del banco de preguntas de Whimsi, apuntando a lo que más fallaron: {focus}.",
+"Comida y gustos",
+"Hábitos diarios",
+"Personalidad",
+"Diversión y favoritos",
+"Recuerdos",
+"Sueños y futuro",
+"Romance",
+"Música",
+"Tus propias preguntas",
+"Otro",
+"difícil",
+"fácil",
+"equilibrada",
+"acierto",
+"fallo",
+"pendiente",
+"Verdadero",
+"Falso",
+"pareja",
+"amistad",
+"Whimsi está hecho con cariño y sin cuentas. Guarda bien el enlace de tu panel.",
+"Privacidad",
+"Saluda en",
+"tuya",
+"inicial",
+"Los tests se guardan hasta que quien los creó los borre.",
+"La ronda 2 usa Claude, un modelo de IA de Anthropic. Cuando pides la ronda 2, Whimsi le envía: cómo les fue a quienes adivinaron en cada tema en porcentajes, el texto de hasta cuatro preguntas que más costaron con la respuesta que elegiste, la respuesta incorrecta más común en las preguntas de opción múltiple y una lista de las preguntas que ya hiciste. Nunca envía nombres ni nada que alguien haya tecleado.",
+"La ronda 2 elige preguntas del banco incluido en Whimsi. Nada de tu test se envía a ningún servicio de IA.",
+"Puedes borrar un test cuando quieras desde su panel. Eso elimina las preguntas, cada respuesta y los resultados, y dejan de contar en los totales anónimos.",
+"Contacta con quien gestiona este sitio.",
+"Idioma",
+"Inicio de Whimsi",
+"¿qué tan bien me conoces *de verdad*?",
+"crea tu *test*",
+"crea la ronda *{n}*",
+"tu test está *en vivo*",
+"¿qué tan bien conoces a *{name}*?",
+"el *panel* de {name}",
+"privacidad y *reglas de la casa*"
+],
+"q": {
+"f01": [
+"¿Cuál es tu comida reconfortante favorita?",
+"¿Cuál es la comida reconfortante favorita de {name}?",
+[
+"Pizza",
+"Biryani",
+"Fideos",
+"Hamburguesas",
+"Postres"
+]
+],
+"f02": [
+"¿Eres de mañanas o de noches?",
+"¿{name} es de mañanas o de noches?",
+[
+"De mañanas",
+"De noches"
+]
+],
+"f03": [
+"¿Cómo es tu día libre perfecto?",
+"¿Cómo es el día libre perfecto de {name}?",
+[
+"Maratón de series",
+"Salir con amigos",
+"Dormir hasta tarde",
+"Videojuegos o hobbies",
+"Explorar un lugar nuevo"
+]
+],
+"f04": [
+"Verdadero o falso: lloraste con una película este año.",
+"Verdadero o falso: {name} lloró con una película este año.",
+null
+],
+"f05": [
+"¿Qué tan bien guardas secretos? (1–10)",
+"¿Qué tan bien guarda secretos {name}? (1–10)",
+null
+],
+"f06": [
+"¿Qué es lo que más te molesta?",
+"¿Qué es lo que más le molesta a {name}?",
+[
+"Masticar fuerte",
+"La impuntualidad",
+"La gente que camina lento",
+"Que te dejen en visto",
+"El desorden"
+]
+],
+"f07": [
+"¿Preferirías volar o ser invisible?",
+"¿{name} preferiría volar o ser invisible?",
+[
+"Volar",
+"Ser invisible"
+]
+],
+"f08": [
+"¿Qué es lo más probable que estés haciendo a las 2 a. m.?",
+"¿Qué es lo más probable que esté haciendo {name} a las 2 a. m.?",
+[
+"Viendo reels",
+"Asaltando la nevera",
+"Pensando de más",
+"Durmiendo como un tronco",
+"Estudiando o trabajando"
+]
+],
+"f09": [
+"¿Qué canción siempre cantas?",
+"¿Qué canción siempre canta {name}?",
+null
+],
+"f10": [
+"¿Cómo manejas el estrés?",
+"¿Cómo maneja el estrés {name}?",
+[
+"Hablándolo",
+"Se queda en silencio",
+"Comiendo",
+"Distrayéndose con series o juegos",
+"Manteniéndose ocupado"
+]
+],
+"f11": [
+"¿Mensajes o llamadas?",
+"¿{name} prefiere mensajes o llamadas?",
+[
+"Mensajes",
+"Llamadas"
+]
+],
+"f12": [
+"¿Qué tan aventurero eres con comida nueva? (1–10)",
+"¿Qué tan aventurero es {name} con comida nueva? (1–10)",
+null
+],
+"f13": [
+"¿Qué viaje soñado elegirías?",
+"¿Qué viaje soñado elegiría {name}?",
+[
+"Una playa",
+"La montaña",
+"Una gran ciudad",
+"Un viaje por carretera",
+"Un tour histórico"
+]
+],
+"f14": [
+"Verdadero o falso: elegirías un perro antes que un gato.",
+"Verdadero o falso: {name} elegiría un perro antes que un gato.",
+null
+],
+"f15": [
+"¿Cuál es tu mayor miedo?",
+"¿Cuál es el mayor miedo de {name}?",
+[
+"Las alturas",
+"Hablar en público",
+"Los bichos",
+"Estar solo",
+"Fracasar"
+]
+],
+"f16": [
+"¿Cuál es tu trabajo soñado?",
+"¿Cuál es el trabajo soñado de {name}?",
+null
+],
+"f17": [
+"¿Tu móvil suele estar en silencio o con sonido?",
+"¿El móvil de {name} suele estar en silencio o con sonido?",
+[
+"En silencio",
+"Con sonido o vibración"
+]
+],
+"f18": [
+"¿Qué harías primero si ganaras la lotería?",
+"¿Qué haría primero {name} si ganara la lotería?",
+[
+"Viajar",
+"Comprar una casa",
+"Invertirlo",
+"Invitar a todos",
+"Comprar gadgets"
+]
+],
+"f19": [
+"Verdadero o falso: tienes un talento oculto.",
+"Verdadero o falso: {name} tiene un talento oculto que casi nadie conoce.",
+null
+],
+"f20": [
+"¿Qué tan puntual eres? (1 = siempre tarde, 10 = siempre temprano)",
+"¿Qué tan puntual es {name}? (1 = siempre tarde, 10 = siempre temprano)",
+null
+],
+"f21": [
+"¿Cuál es tu estación favorita?",
+"¿Cuál es la estación favorita de {name}?",
+[
+"Verano",
+"Temporada de lluvias",
+"Otoño",
+"Invierno",
+"Primavera"
+]
+],
+"f22": [
+"¿Playa o montaña?",
+"¿{name} prefiere la playa o la montaña?",
+[
+"Playa",
+"Montaña"
+]
+],
+"f23": [
+"¿Cuál es tu lenguaje del amor?",
+"¿Cuál es el lenguaje del amor de {name}?",
+[
+"Palabras de afirmación",
+"Tiempo de calidad",
+"Regalos",
+"Actos de servicio",
+"Abrazos"
+]
+],
+"f24": [
+"¿Cuál es el emoji que más usas?",
+"¿Cuál es el emoji que más usa {name}?",
+null
+],
+"f25": [
+"¿Cómo es tu día de lluvia ideal?",
+"¿Cómo es el día de lluvia ideal de {name}?",
+[
+"En casa con una peli",
+"Un té y una charla larga",
+"Salir a caminar igual",
+"Siesta",
+"Cocinar algo calentito"
+]
+],
+"f26": [
+"¿Prefieres sorpresas o planes?",
+"¿{name} prefiere sorpresas o planes?",
+[
+"Sorpresas",
+"Planes"
+]
+],
+"f27": [
+"¿Cómo sueles responder a los mensajes?",
+"¿Cómo suele responder {name} a los mensajes?",
+[
+"Al instante",
+"Unas horas después",
+"Con audios",
+"Solo con memes",
+"Cuando se acuerda"
+]
+],
+"f28": [
+"¿Qué tan competitivo eres? (1-10)",
+"¿Qué tan competitivo es {name}? (1-10)",
+null
+],
+"f29": [
+"¿Qué bebida pides siempre?",
+"¿Qué bebida pide siempre {name}?",
+[
+"Té chai",
+"Café",
+"Refresco",
+"Jugo",
+"Agua"
+]
+],
+"f30": [
+"Verdadero o falso: cantas en la ducha.",
+"Verdadero o falso: {name} canta en la ducha.",
+null
+],
+"f31": [
+"¿Qué tipo de música escuchas más?",
+"¿Qué tipo de música escucha más {name}?",
+[
+"Bollywood",
+"Pop",
+"Hip hop",
+"Indie",
+"Clásicos de siempre"
+]
+],
+"f32": [
+"¿Qué película o serie has visto más veces?",
+"¿Qué película o serie ha visto más veces {name}?",
+null
+],
+"f33": [
+"¿Una noche tranquila en casa o una gran noche fuera?",
+"¿{name} elige una noche tranquila en casa o una gran noche fuera?",
+[
+"Noche tranquila en casa",
+"Gran noche fuera"
+]
+],
+"f34": [
+"¿Qué te encantaría aprender ahora?",
+"¿Qué le encantaría aprender ahora a {name}?",
+[
+"Un idioma",
+"Un instrumento",
+"Cocina",
+"Programación",
+"Fotografía"
+]
+],
+"c01": [
+"¿Cómo es tu cita ideal?",
+"¿Cómo es la cita ideal de {name}?",
+[
+"Cenar fuera",
+"Peli en casa",
+"Un paseo largo en coche",
+"Una actividad de aventura",
+"Cocinar juntos"
+]
+],
+"c02": [
+"¿Cuál es tu lenguaje del amor?",
+"¿Cuál es el lenguaje del amor de {name}?",
+[
+"Palabras de afirmación",
+"Tiempo de calidad",
+"Regalos",
+"Actos de servicio",
+"Abrazos"
+]
+],
+"c03": [
+"¿Eres de planear o espontáneo?",
+"¿{name} es de planear o espontáneo?",
+[
+"De planear",
+"Espontáneo"
+]
+],
+"c04": [
+"¿Qué te encantaría recibir más?",
+"¿Qué le encantaría recibir más a {name}?",
+[
+"Un regalo sorpresa",
+"Una nota escrita a mano",
+"Un viaje planeado",
+"Una comida casera",
+"Una playlist hecha para ti"
+]
+],
+"c05": [
+"¿Cuál es tu mayor bandera verde?",
+"¿Cuál es la mayor bandera verde de {name}?",
+[
+"Honestidad",
+"Humor",
+"Amabilidad",
+"Lealtad",
+"Ambición"
+]
+],
+"c06": [
+"Verdadero o falso: recuerdas los pequeños detalles de los planes que hacemos.",
+"Verdadero o falso: {name} recuerda los pequeños detalles de los planes que hacen juntos.",
+null
+],
+"c07": [
+"¿Qué tan romántico eres? (1–10)",
+"¿Qué tan romántico es {name}? (1–10)",
+null
+],
+"c08": [
+"¿Cuál es tu escapada soñada?",
+"¿Cuál es la escapada soñada de {name}?",
+[
+"Una playa",
+"La montaña",
+"Un tour por ciudades europeas",
+"Un safari",
+"Unas vacaciones tranquilas en casa"
+]
+],
+"c09": [
+"¿Acurrucarse en el sofá o salir a caminar?",
+"¿{name} prefiere acurrucarse en el sofá o salir a caminar?",
+[
+"Acurrucarse en el sofá",
+"Salir a caminar"
+]
+],
+"c10": [
+"¿Qué apodo te encanta que te digan?",
+"¿Qué apodo le encanta que le digan a {name}?",
+null
+],
+"c11": [
+"¿Cómo pides perdón después de una pelea?",
+"¿Cómo pide perdón {name} después de una pelea?",
+[
+"Pide perdón rápido",
+"Escribe un mensaje largo",
+"Trae comida",
+"Da espacio y luego habla",
+"Hace una broma"
+]
+],
+"c12": [
+"¿Qué es lo que más te molesta en una pareja?",
+"¿Qué es lo que más le molesta a {name} en una pareja?",
+[
+"Mensajes ignorados",
+"La impuntualidad",
+"El desorden",
+"Que no escuche",
+"Gastar de más"
+]
+],
+"c13": [
+"¿Cuánto te gustan las sorpresas? (1–10)",
+"¿Cuánto le gustan las sorpresas a {name}? (1–10)",
+null
+],
+"c14": [
+"Verdadero o falso: prefieres quedarte en casa que ir a una fiesta.",
+"Verdadero o falso: {name} prefiere quedarse en casa que ir a una fiesta.",
+null
+],
+"c15": [
+"¿Cuál es tu forma favorita de pasar un domingo perezoso?",
+"¿Cuál es la forma favorita de {name} de pasar un domingo perezoso?",
+[
+"Dormir hasta tarde",
+"Maratón de series",
+"Cocinar algo rico",
+"Salir a desayunar",
+"No hacer absolutamente nada"
+]
+],
+"c16": [
+"¿Dulce o salado?",
+"¿{name} es del equipo dulce o del salado?",
+[
+"Dulce",
+"Salado"
+]
+],
+"c17": [
+"¿Cuál es tu recuerdo favorito de nosotros?",
+"¿Cuál es el recuerdo favorito de {name} contigo?",
+null
+],
+"c18": [
+"¿Cómo es el ambiente de tu casa soñada?",
+"¿Cómo es el ambiente de la casa soñada de {name}?",
+[
+"Casita acogedora",
+"Piso en la ciudad",
+"Casa en la playa",
+"Villa con jardín",
+"Cabaña en la montaña"
+]
+],
+"c19": [
+"Verdadero o falso: todavía guardas algo de nuestros primeros días.",
+"Verdadero o falso: {name} todavía guarda algo de sus primeros días juntos.",
+null
+],
+"c20": [
+"¿Qué fiesta te gusta más?",
+"¿Qué fiesta le gusta más a {name}?",
+[
+"Diwali",
+"Nochevieja",
+"Navidad",
+"Holi",
+"Cumpleaños"
+]
+],
+"c21": [
+"¿Qué tan bueno eres planeando sorpresas? (1–10)",
+"¿Qué tan bueno es {name} planeando sorpresas? (1–10)",
+null
+],
+"c22": [
+"¿Cómo sería tu aniversario perfecto?",
+"¿Cómo sería el aniversario perfecto de {name}?",
+[
+"Una cena elegante",
+"Unos días tranquilos en casa",
+"Un viaje",
+"Regalos y pastel",
+"Volver a donde todo empezó"
+]
+],
+"c23": [
+"En una relación, ¿eres más de mensajes o de llamadas?",
+"En una relación, ¿{name} es más de mensajes o de llamadas?",
+[
+"De mensajes",
+"De llamadas"
+]
+],
+"c24": [
+"¿Cómo te pones cuando tienes hambre y mal humor?",
+"¿Cómo se pone {name} cuando tiene hambre y mal humor?",
+[
+"Callado",
+"Cortante",
+"Dramático",
+"Lo toma con humor",
+"Como si nada"
+]
+],
+"c25": [
+"¿Qué te hace sentir más valorado?",
+"¿Qué hace sentir más valorado a {name}?",
+[
+"Un cumplido sincero",
+"Ayuda con las tareas",
+"Atención total",
+"Un regalo pensado",
+"Un plan sorpresa"
+]
+],
+"c26": [
+"¿Mimos por la mañana o charlas de madrugada?",
+"¿{name} elige mimos por la mañana o charlas de madrugada?",
+[
+"Mimos por la mañana",
+"Charlas de madrugada"
+]
+],
+"c27": [
+"¿Dónde sería tu primera cita ideal?",
+"¿Dónde sería la primera cita ideal de {name}?",
+[
+"Un café",
+"Un parque o la playa",
+"El cine",
+"Una calle de comida",
+"Un concierto"
+]
+],
+"c28": [
+"¿Qué tan bueno eres recordando fechas? (1-10)",
+"¿Qué tan bueno es {name} recordando fechas? (1-10)",
+null
+],
+"c29": [
+"Verdadero o falso: probarías con gusto el hobby favorito de tu pareja.",
+"Verdadero o falso: {name} probaría con gusto el hobby favorito de su pareja.",
+null
+],
+"c30": [
+"¿Qué canción te recuerda a nosotros?",
+"¿Qué canción le recuerda a {name} a ustedes dos?",
+null
+],
+"c31": [
+"¿Cuál es tu forma soñada de celebrar un logro?",
+"¿Cuál es la forma soñada de {name} de celebrar un logro?",
+[
+"Cena elegante",
+"Fiesta con amigos",
+"Noche tranquila juntos",
+"Un viajecito",
+"Ropa nueva o un gadget"
+]
+],
+"c32": [
+"¿Cocinar juntos o pedir comida?",
+"¿{name} prefiere cocinar juntos o pedir comida?",
+[
+"Cocinar juntos",
+"Pedir comida"
+]
+],
+"c33": [
+"¿Qué valoras más en una pareja a largo plazo?",
+"¿Qué valora más {name} en una pareja a largo plazo?",
+[
+"Confianza",
+"Humor",
+"Ambición",
+"Amabilidad",
+"Metas compartidas"
+]
+],
+"c34": [
+"¿Dónde nos imaginas en cinco años?",
+"¿Dónde se imagina {name} a ustedes dos en cinco años?",
+null
+]
+}
+}

@@ -4,7 +4,7 @@
 // (keyed by the English text). {name}-style placeholders are filled from the values passed to t().
 (() => {
   // Add a language here once i18n/<code>.json exists and i18n/build.js has made public/lang-<code>.js.
-  const LANGS = { en: 'English', hi: 'हिन्दी' };
+  const LANGS = { en: 'English', hi: 'हिन्दी', es: 'Español', pt: 'Português', fr: 'Français', id: 'Indonesia', tr: 'Türkçe', ja: '日本語', ko: '한국어' };
   let lang = '';
   try { lang = localStorage.getItem('whimsi_lang') || ''; } catch { /* storage blocked */ }
   if (!LANGS[lang]) {

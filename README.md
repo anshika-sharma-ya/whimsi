@@ -47,10 +47,18 @@ db.js            Postgres connection, schema, query helpers
 api/index.js     Vercel entry point (same handler as npm start)
 server.js        API, scoring, analytics, duels, Round 2, stats, retention, static hosting
 questions.js     starter question bank
+i18n/            translations: keys.json (English page text), <lang>.json (page text + starter questions), build.js
+questions-i18n.js loads the starter-question translations
 moderation.js    content checks for user-written and AI-written text
 public/          index.html, styles.css, app.js (single-page app), stickers.js, cards.js (share images), robots.txt
 Dockerfile, docker-compose.yml, DEPLOY.md
 ```
+
+## Languages
+
+English, Hindi, Spanish, Portuguese, French, Indonesian, Turkish, Japanese and Korean. The picker in the header saves the choice; first visits follow the browser language. A test keeps the language it was made in.
+
+To change a translation, edit `i18n/<lang>.json` and run `node i18n/build.js`, which checks every language and regenerates `public/lang-<lang>.js`. New English page text goes at the end of `i18n/keys.json` and needs a translation in every language file.
 
 ## Security notes
 

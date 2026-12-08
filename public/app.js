@@ -6,6 +6,11 @@
 const app = document.getElementById('app');
 const tr = window.WhimsiI18n.t;
 const LANG = window.WhimsiI18n.lang;
+// A translated heading where *stars* mark the part shown in italics; values are filled in after splitting.
+const emph = (key, vars) => tr(key).split(/\*([^*]+)\*/).map((part, i) => {
+  const text = vars ? part.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m)) : part;
+  return i % 2 ? h('em', {}, text) : text;
+});
 // Server-built sentences come with an English template and values: translate the template and any values that are UI words.
 const trVars = (tpl, vars, english) => {
   if (LANG === 'en' || !tpl) return english;
@@ -186,7 +191,7 @@ function renderHome() {
   const hero = h('section', { class: 'hero' },
       deco('envelope', 'd1'), deco('phone', 'd2'), deco('strawberry', 'd3'), deco('star', 'd4'), deco('flower', 'd5'), deco('heart', 'd6'),
       h('p', { class: 'hand' }, tr('the little game for your favourite people')),
-      h('h1', {}, tr('how well do you '), h('em', {}, tr('really')), tr(' know me?')),
+      h('h1', {}, emph('how well do you *really* know me?')),
       h('p', { class: 'lede' }, tr('Answer a few questions about yourself, send the link, and watch your friend or partner take their best guess.')),
       h('div', { class: 'row center' },
         h('a', { class: 'btn primary', href: '/create?mode=friend', 'data-link': true }, tr('Friendship test')),
@@ -564,7 +569,7 @@ function openBuilder(cfg) {
     h('section', { class: 'section' },
       h('span', { class: 'pill ' + (s.mode === 'couple' ? 'pink' : '') }, tr('{mode} test', { mode: modeName(s.mode) })),
       isRound2 ? h('span', { class: 'pill sun' }, tr('round {n}', { n: s.round })) : null,
-      h('h2', {}, tr(isRound2 ? 'build round ' : 'build your '), h('em', {}, isRound2 ? String(s.round) : tr('test'))),
+      h('h2', {}, isRound2 ? emph('build round *{n}*', { n: s.round }) : emph('build your *test*')),
       h('p', { class: 'muted' }, isRound2
         ? tr('Answer each new question about yourself. Same link rules: share it and compare with round 1.')
         : tr('Answer each question about yourself. Later, your person guesses what you picked.')),
@@ -660,7 +665,7 @@ function renderShare(out, name, mode) {
   app.replaceChildren(
     h('section', { class: 'section center' },
       stk('star', 'lg'),
-      h('h2', {}, tr('your test is '), h('em', {}, tr('live'))),
+      h('h2', {}, emph('your test is *live*')),
       h('p', { class: 'muted' }, tr('Send this link to the people who think they know you, {name}.', { name })),
       h('div', { class: 'share-grid' },
         h('div', { class: 'card teal' },
@@ -713,7 +718,7 @@ async function renderPlay(slug) {
         deco(isCouple ? 'heart' : 'smiley', 'd1'), deco('sparkle', 'd2'), deco('bubble', 'd3'), deco('star', 'd4'), deco('flower', 'd5'), deco('cloud', 'd6'),
         h('p', { class: 'hand' }, tr('{n} questions, about 2 minutes', { n: test.questions.length })),
         test.round > 1 ? h('p', {}, h('span', { class: 'pill sun' }, tr('round {n}', { n: test.round }))) : null,
-        h('h1', {}, tr('how well do you know '), h('em', {}, name), tr('?')),
+        h('h1', {}, emph('how well do you know *{name}*?', { name })),
         h('p', { class: 'lede' }, tr('{name} answered these about themselves. Guess what they picked and see your score.', { name })),
         test.versus
           ? h('div', { class: 'card lav intro-card', style: 'margin-bottom:16px' },
@@ -1081,7 +1086,7 @@ async function renderDashboard(token) {
     h('section', { class: 'section' },
       h('span', { class: 'pill ' + (d.mode === 'couple' ? 'pink' : '') }, tr('{mode} test', { mode: modeName(d.mode) })),
       d.round > 1 ? h('span', { class: 'pill sun' }, tr('round {n}', { n: d.round })) : null,
-      h('h2', { class: 'overflow-safe' }, tr("{name}'s ", { name: d.creatorName }), h('em', {}, tr('dashboard'))),
+      h('h2', { class: 'overflow-safe' }, emph("{name}'s *dashboard*", { name: d.creatorName })),
       h('div', { class: 'dash-grid' },
         h('div', { class: 'stack' }, colA),
         h('div', { class: 'stack' }, colB)))
@@ -1178,7 +1183,7 @@ async function renderPrivacy() {
   app.replaceChildren(
     h('section', { class: 'section prose' },
       h('p', { class: 'hand' }, tr('the short, honest version')),
-      h('h2', {}, tr('privacy and '), h('em', {}, tr('house rules'))),
+      h('h2', {}, emph('privacy and *house rules*')),
       h('div', { class: 'stack' },
         section('What Whimsi keeps',
           'The first names you type, the questions, your answers, everyone\'s guesses and the scores. There are no accounts, no emails and no phone numbers.',
@@ -1201,8 +1206,10 @@ async function renderPrivacy() {
 window.WhimsiI18n.ready.then(() => {
   document.querySelectorAll('[data-i18n]').forEach((el) => { el.textContent = tr(el.textContent); });
   document.getElementById('brand').setAttribute('aria-label', tr('Whimsi home'));
+  // phones get short codes so the picker and the coffee button fit beside the logo
+  const short = matchMedia('(max-width: 520px)').matches;
   const pick = h('select', { class: 'lang-pick', 'aria-label': tr('Language') },
-    Object.entries(window.WhimsiI18n.LANGS).map(([code, label]) => h('option', { value: code, selected: code === LANG }, label)));
+    Object.entries(window.WhimsiI18n.LANGS).map(([code, label]) => h('option', { value: code, selected: code === LANG }, short ? code.toUpperCase() : label)));
   pick.addEventListener('change', () => window.WhimsiI18n.set(pick.value));
   const extras = h('div', { class: 'top-extras' }, pick);
   if (BMC_USERNAME) extras.append(supportLink(tr('Buy me a coffee')));

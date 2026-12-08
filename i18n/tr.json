@@ -1,0 +1,882 @@
+{
+"ui": [
+"Sunucuya ulaşılamıyor. Bağlantını kontrol et.",
+"Bir şeyler ters gitti.",
+"tatlı bir şey yükleniyor...",
+"Bu bağlantı maceraya atıldı ve hiç geri dönmedi.",
+"Ana sayfaya dön",
+"en sevdiğin insanlar için küçük bir oyun",
+"Kendinle ilgili birkaç soruyu cevapla, bağlantıyı gönder ve arkadaşının ya da sevgilinin tahminlerini izle.",
+"Arkadaşlık testi",
+"Çift testi",
+"dört adım, sıfır kayıt",
+"Kendin hakkında cevapla",
+"Hazır sorulardan seç ya da kendin yaz. On kadar soru idealdir.",
+"Bağlantını paylaş",
+"WhatsApp, Instagram, nereden istersen gönder. Kimsenin hesaba ihtiyacı yok.",
+"Kimin kazandığını gör",
+"Bir puan seviyesi, ayrıntılı döküm ve deneyen herkesin yer aldığı özel bir sıralama al.",
+"2. turu oyna",
+"Whimsi tahmin edenlerin nasıl yaptığını okur ve bir sonraki tur için daha keskin sorular yazar.",
+"testini seç",
+"Kankalar, ev arkadaşları ve grup sohbeti için. Kim gerçekten dikkat ediyor?",
+"Sevgililer ve hoşlandıkların için. Senin insanın sevgi dilini biliyor mu?",
+"testlerin",
+"{n}. tur",
+"Testim",
+"Paneli aç",
+"({n} tahmin)",
+"insanların birbiri hakkında tahmin edemedikleri",
+"en zorlar",
+"en kolaylar",
+"Tüm Whimsi testlerinden anonim toplamlar. Asla isim yok.",
+"Tam isabet! Şimdi senin hakkında bunlardan on tane düşün.",
+"Az kaldı. Mira {pick} seçmişti. İşin eğlencesi de bu.",
+"Bir tane daha",
+"Tahminin",
+"Benimkini yap",
+"bir tane dene",
+"1 ile 10 arasında bir sayı seç",
+"Kısa bir cevap yaz",
+"Kısa cevap",
+"Kısa tut. Yakın cevaplar sayılır; değilse testi yapan karar verir.",
+"{name} ile karşı karşıya: bunları kendin hakkında cevapla, sonra bağlantıyı ona gönder. {name} testini çözünce Whimsi kimin kimi daha iyi tanıdığını gösterir.",
+"birinci adım",
+"ne tür bir test?",
+"Arkadaşların seni ne kadar tanıyor?",
+"Senin insanın sevgi dilini biliyor mu?",
+"sen",
+"Adın",
+"{n} sorudan {a} tanesi cevaplandı",
+"Değiştir",
+"{n}. soruyu kaldır",
+"Bu soruyu kaldır",
+"önerilen",
+"Tüm Whimsi testlerinde {n} tahmin",
+"%{p} bilir",
+"Önce adını yaz.",
+"{n}. soru hâlâ cevabını bekliyor.",
+"{name} adlı kişinin {mode} testi",
+"2. turu oluştur",
+"Testimi oluştur",
+"Yeni öneriler",
+"{mode} testi",
+"Her yeni soruyu kendin hakkında cevapla. Kurallar aynı: paylaş ve 1. turla karşılaştır.",
+"Her soruyu kendin hakkında cevapla. Sonra senin insanın neyi seçtiğini tahmin eder.",
+"Adın",
+"Sorular",
+"Hazır soru ekle",
+"Çoktan seçmeli",
+"Bu mu şu mu",
+"Doğru mu yanlış mı",
+"1'den 10'a ölçek",
+"En sevdiğim karaoke şarkısı ne?",
+"Her satıra bir seçenek\nPizza\nSuşi\nTako",
+"2 ila 5 seçenek, her satıra bir tane.",
+"Cevap seçenekleri",
+"Tam 2 seçenek, her satıra bir tane.",
+"Soruyu ekle",
+"Önce soruyu yaz (en az 5 karakter).",
+"Bu mu şu mu için tam 2 seçenek gerekir.",
+"2 ila 5 seçenek ekle.",
+"Seçenekler farklı olmalı.",
+"Kendi sorunu yaz",
+"Tahmin edenin okuyacağı gibi yaz, örneğin \"Riya'nın hayalindeki iş ne?\". {name} kullanabilirsin, yerine adını koyarız.",
+"Tür",
+"Soru",
+"Lütfen bağlantı, telefon numarası ya da kaba söz yok. Her soru kontrol edilir.",
+"Beni tanıdığını mı sanıyorsun? Whimsi'deki {mode} testimi çöz ({n}. tur):",
+"Beni tanıdığını mı sanıyorsun? Whimsi'deki {mode} testimi çöz:",
+"Paylaş",
+"Bu bağlantıyı seni tanıdığını düşünenlere gönder, {name}.",
+"Paylaşım bağlantısı (herkese açık)",
+"Kopyala",
+"Önizle",
+"Özel panel bağlantın",
+"Hesap yok, bu yüzden sonuçlarına dönmenin tek yolu bu bağlantı. Kaydet ve kendine sakla. Bu tarayıcıda da hatırlıyoruz.",
+"Önce bize adını söyle.",
+"{n} soru, yaklaşık 2 dakika",
+"{name} bunları kendisi hakkında cevapladı. Neyi seçtiğini tahmin et ve puanını gör.",
+"{a}, {b} adlı kişinin testini çözüp {score} aldı. Şimdi {a} kişisini ne kadar tanıdığına bak. Karşılaştırmayı görmek için aşağıdaki adı \"{b}\" olarak bırak.",
+"Hadi başlayalım",
+"Puanımı gör",
+"İleri",
+"Geri",
+"soru {n} / {total}",
+"Whimsi'de {name} adlı kişinin {mode} testinden {score} aldım: {tier}. Sen de dene:",
+"Puanımı paylaş",
+"Whimsi puanım",
+"{a}, {b} adlı kişinin testini çözdün",
+"%{p} doğru",
+"{n} kısa cevap {name} kişisinin kararını bekliyor. Puanın artabilir.",
+"1 kısa cevap {name} kişisinin kararını bekliyor. Puanın artabilir.",
+"Kendi testimi yap",
+"Eğlendin mi? Whimsi ücretsiz. ",
+"döküm",
+"Senin cevabın: {a}",
+"{name} seçti: {a}",
+"testi yapanı bekliyor",
+"1 puan farka kadar doğru sayılır.",
+"Kart hazırlanıyor...",
+"Kart oluşturulamadı.",
+"{name} kişisini tanıyor",
+"karşı karşıya",
+"Berabere",
+"{a}, {b} kişisini daha iyi tanıyor",
+"Bazı kısa cevaplar hâlâ değerlendirilmeyi bekliyor, yani bu değişebilir.",
+"Whimsi'de {a} - {b}",
+"Sıra sende",
+"Kendi testini yap, {name} de seni tahmin etsin. Whimsi kimin kimi daha iyi tanıdığını gösterir.",
+"Kendi testimle cevap ver",
+"Paylaşım bağlantısı",
+"Yenile",
+"Bu sayfa özel. Bu bağlantıya sahip herkes sonuçlarını görebilir, o yüzden paylaşma.",
+"{name} bekleniyor",
+"{name} adlı kişinin testinden {score} aldın. Ona bağlantını gönder. Whimsi'nin kimin kimi daha iyi tanıdığına karar verebilmesi için \"{name}\" adıyla oynamalı.",
+"Testine gelen cevaplar",
+"{name} senin için bir test yaptı. Oynadın.",
+"{name} senin için bir test yaptı.",
+"Çöz",
+"seni en iyi tanıyor",
+"Whimsi'de {b} kişisini en iyi {a} tanıyor",
+"sıralama ({n})",
+"{n} bekliyor",
+"kararını bekliyor",
+"Bu kısa cevaplar net eşleşmedi. Karar senin.",
+"{name}, şu soruda: {q}",
+"Onun cevabı: {a}",
+"seninki: {a}",
+"Say",
+"Eşleşmiyor",
+"2. tur",
+"Whimsi herkesin nasıl yaptığına bakar ve tahmin edenlerin kaçırdıkları üzerine altı keskin soru önerir.",
+"Önce en az bir tahminci bul. 2. tur soruları insanların sonuçlarından çıkar.",
+"{n}. turu oluştur",
+"Tahminci bekleniyor",
+"Henüz tahmin yok",
+"Bağlantını birine gönder. Puanlar, gözlemler ve konu grafikleri burada görünür.",
+"tahminci",
+"tahminci",
+"ortalama puan",
+"en iyi puan",
+"fark ettiklerimiz",
+"İlk izlenim: 3 veya daha fazla kişi tahmin edince örüntüler netleşir.",
+"seni her yönünle ne kadar tanıyorlar",
+"1 soru",
+"{n} soru",
+"soru soru",
+"En zorlar önce. Bir soruyu aç ve herkesin ne seçtiğini gör.",
+"%{p} doğru bildi",
+"{n} kişiden {right} bildi · senin seçimin \"{a}\"",
+"en sık yanlış: \"{a}\" ({n})",
+"Bu testi sil",
+"Bu işlem soruları, tüm tahminleri ve tüm sonuçları kalıcı olarak siler. Geri alınamaz.",
+"Bu testi ve herkesin sonuçlarını Whimsi'den kalıcı olarak kaldır.",
+"Evet, hepsini sil",
+"Kalsın",
+"Testi sil",
+"Tüm cevapları gör",
+"(senin seçimin)",
+"her şeyden biraz",
+"{n} gün boyunca kimsenin dokunmadığı bir test, sonuçlarıyla birlikte otomatik olarak silinir.",
+"kısa ve dürüst versiyon",
+"Yaz: ",
+"Kahve ısmarla",
+"Kopyalandı",
+"Kopyalanamadı. Metni seçip elle kopyala.",
+"Değiştirilecek hazır soru kalmadı.",
+"Bir test en az 5 soru içermeli.",
+"En fazla 15 soru.",
+"Tüm hazır soruları kullandın.",
+"Soru eklendi",
+"Kart kaydedildi",
+"Kart kaydedildi. Galerinden paylaşabilirsin.",
+"Test silindi",
+"puanların sayılıyor...",
+"panelin açılıyor...",
+"Whimsi sonuçlarını okuyor...",
+"Yeni sorular düşünülüyor...",
+"Sayfa bulunamadı",
+"Hay aksi",
+"Kartı kaydet",
+"Kartı paylaş",
+"Whimsi neleri saklar",
+"Ziyaretçi sayımı",
+"Kim neyi görebilir",
+"Anonim toplamlar",
+"Yapay zekâ ve 2. tur",
+"Saklama ve silme",
+"Ev kuralları",
+"Soruların mı var?",
+"Yazdığın ilk adlar, sorular, cevapların, herkesin tahminleri ve puanlar. Hesap yok, e-posta yok, telefon numarası yok.",
+"IP adresin spam'i yavaşlatmak için kısa bir süre bellekte tutulur. Testinle birlikte kaydedilmez. Bu siteyi barındıran kişi kendi sunucu kayıtlarını tutabilir.",
+"Whimsi sayfa görüntülemelerini ve ziyaretçileri saymak için Vercel Web Analytics kullanır. Çerez kullanmaz ve seni tanımlamaz. Test, sonuç ve panel bağlantıları sayılmadan önce türüne kadar kısaltılır, yani bağlantının özel kısmı asla gönderilmez.",
+"Paylaşım bağlantısı soruları ve testi yapanın ilk adını gösterir, cevapları asla göstermez. Sonuç bağlantısı bir tahmincinin dökümünü, doğru cevaplarla birlikte gösterir. Özel panel bağlantısı test hakkında her şeyi gösterir, o yüzden onu bir şifre gibi koru.",
+"Yalnızca yerleşik hazır sorular için Whimsi kaç tahminin doğru olduğunu toplar. Böylece bir sorunun zor mu kolay mı olduğunu söyleyebilir ve daha iyilerini seçer. Bu toplamlarda isim yoktur ve senin yazdığın sorular ya da yazdığın hiçbir şey asla yer almaz.",
+"Nazik ve eğlenceli ol. Taciz, cinsel ya da nefret içerikli şeyler ve başkalarının telefon numarası, adres ya da bağlantı gibi özel bilgileri yok. Sorular otomatik kontrol edilir. Filtre kusursuz değil, o yüzden sen de dikkat et.",
+"Görsel oluşturulamadı.",
+"{a}, {b} adlı kişinin testini çözdü",
+"{name} kişisini en iyi tanıyor",
+"Mira'nın en sevdiği teselli yemeği ne?",
+"Pizza",
+"Biryani",
+"Erişte",
+"Tatlılar",
+"Mira sabahçı mı gececi mi?",
+"Sabahçı",
+"Gececi",
+"Mira gece 2'de büyük ihtimalle ne yapıyordur?",
+"Reels kaydırıyor",
+"Buzdolabına baskın",
+"Fazla düşünüyor",
+"Uyuyor",
+"çoktan seçmeli",
+"bu mu şu mu",
+"doğru mu yanlış mı",
+"1'den 10'a ölçek",
+"kısa cevap",
+"testi çöz",
+"bağlantıyı paylaş",
+"kim kazanıyor gör",
+"2. turu oyna",
+"Can ciğer",
+"Onu kendisinden bile iyi tanıyorsun. Arkadaşlık hedefi.",
+"Onaylı kanka",
+"Sağlam! Küçük detaylara dikkat ettiğin belli.",
+"İyi arkadaş, hâlâ öğreniyor",
+"Hiç fena değil. Birkaç buluşma daha ve tam puan.",
+"Tanıdık enerjisi",
+"Arada şanslı tahminler var. Hasret giderme zamanı!",
+"Kılık değiştirmiş yabancılar",
+"Sürpriz: siz ikiniz kimsiniz? Bir kahveyle baştan başlayın.",
+"Ruh eşi seviyesi",
+"Resmen aklını okuyorsun. Çok tatlı.",
+"Güçlü çift",
+"Senin insanını gerçekten tanıyorsun. Birkaç detay kaldı!",
+"Tatlı ve gelişiyor",
+"Harika bir başlangıç. Boşlukları bir randevu doldurur mu?",
+"Bir randevuya ihtiyaç var",
+"Hmm. Daha çok soru sorma ve cevapları dinleme zamanı.",
+"Dur, sen kimsin?",
+"Yeni mi tanıştınız? O zaman sıfırdan başlayalım.",
+"Tahmin etmesi en zor",
+"Herkes bildi",
+"En yaygın karışıklık",
+"Açık kitap olduğun konu",
+"\"{q}\" sorusunu {n} kişiden yalnızca {right} bildi. Sen \"{pick}\" seçmiştin.",
+"{n} tahmincinin hepsi \"{q}\" sorusunu bildi, {more} soru daha.",
+"{n} tahmincinin hepsi \"{q}\" sorusunu bildi.",
+"1 tahminci \"{q}\" için \"{wrong}\" dedi, ama sen \"{pick}\" seçmiştin.",
+"{n} tahminci \"{q}\" için \"{wrong}\" dedi, ama sen \"{pick}\" seçmiştin.",
+"Tahminciler {strong} tarafını (%{sp}) {weak} tarafından (%{wp}) çok daha iyi biliyor.",
+"Claude sonuçlarından yola çıkarak yazdı. Tahmincileri en çok zorlayan: {focus}.",
+"Çoğunu Claude sonuçlarından yola çıkarak yazdı, kalanı Whimsi soru bankasından. Tahmincileri en çok zorlayan: {focus}.",
+"Whimsi soru bankasından, tahmincilerin kaçırdıklarına ağırlık verilerek seçildi: {focus}.",
+"Yemek ve damak tadı",
+"Günlük alışkanlıklar",
+"Kişilik",
+"Eğlence ve favoriler",
+"Anılar",
+"Hayaller ve gelecek",
+"Romantizm",
+"Müzik",
+"Kendi soruların",
+"Diğer",
+"zor",
+"kolay",
+"dengeli",
+"doğru",
+"yanlış",
+"bekliyor",
+"Doğru",
+"Yanlış",
+"çift",
+"arkadaşlık",
+"Whimsi sevgiyle ve hesapsız yapıldı. Panel bağlantını güvende tut.",
+"Gizlilik",
+"Merhaba de:",
+"senin",
+"hazır",
+"Testler, oluşturan kişi silene kadar saklanır.",
+"2. tur, Anthropic'in yapay zekâ modeli Claude'u kullanır. 2. turu istediğinde Whimsi ona şunları gönderir: tahmincilerin her konudaki başarı yüzdeleri, tahmincileri en çok zorlayan en fazla dört sorunun metni ve senin seçtiğin cevap, çoktan seçmeli sorulardaki en yaygın yanlış cevap ve daha önce sorduğun soruların listesi. Tahmincilerin adlarını ya da yazdıkları hiçbir şeyi asla göndermez.",
+"2. tur, Whimsi'nin yerleşik soru bankasından soru seçer. Testinle ilgili hiçbir şey bir yapay zekâ hizmetine gönderilmez.",
+"Bir testi istediğin zaman panelinden silebilirsin. Bu sorular, tüm tahminler ve sonuçları kaldırır; anonim toplamlarda da artık sayılmazlar.",
+"Bu siteyi yöneten kişiyle iletişime geç.",
+"Dil",
+"Whimsi ana sayfa",
+"beni *gerçekten* ne kadar tanıyorsun?",
+"*testini* oluştur",
+"*{n}.* turu oluştur",
+"testin *yayında*",
+"*{name}* kişisini ne kadar tanıyorsun?",
+"{name} için *panel*",
+"gizlilik ve *ev kuralları*"
+],
+"q": {
+"f01": [
+"En sevdiğin teselli yemeği ne?",
+"{name} için en sevilen teselli yemeği ne?",
+[
+"Pizza",
+"Biryani",
+"Erişte",
+"Hamburger",
+"Tatlılar"
+]
+],
+"f02": [
+"Sabahçı mısın gececi mi?",
+"{name} sabahçı mı gececi mi?",
+[
+"Sabahçı",
+"Gececi"
+]
+],
+"f03": [
+"Mükemmel boş günün nasıl geçer?",
+"{name} için mükemmel boş gün nasıl geçer?",
+[
+"Dizi maratonu",
+"Arkadaşlarla dışarıda",
+"Geç saate kadar uyumak",
+"Oyun ya da hobiler",
+"Yeni bir yer keşfetmek"
+]
+],
+"f04": [
+"Doğru mu yanlış mı: bu yıl bir filmde ağladın.",
+"Doğru mu yanlış mı: {name} bu yıl bir filmde ağladı.",
+null
+],
+"f05": [
+"Sır tutmakta ne kadar iyisin? (1–10)",
+"{name} sır tutmakta ne kadar iyi? (1–10)",
+null
+],
+"f06": [
+"Seni en çok ne sinir eder?",
+"{name} kişisini en çok ne sinir eder?",
+[
+"Sesli çiğnemek",
+"Geç kalmak",
+"Yavaş yürüyenler",
+"Mesajın görülüp cevapsız kalması",
+"Dağınık ortamlar"
+]
+],
+"f07": [
+"Uçabilmeyi mi görünmez olmayı mı tercih ederdin?",
+"{name} uçabilmeyi mi görünmez olmayı mı tercih ederdi?",
+[
+"Uçmak",
+"Görünmez olmak"
+]
+],
+"f08": [
+"Gece 2'de büyük ihtimalle ne yapıyorsundur?",
+"{name} gece 2'de büyük ihtimalle ne yapıyordur?",
+[
+"Reels kaydırmak",
+"Buzdolabına baskın",
+"Fazla düşünmek",
+"Deliksiz uyumak",
+"Ders ya da iş"
+]
+],
+"f09": [
+"Hangi şarkıya hep eşlik edersin?",
+"{name} hangi şarkıya hep eşlik eder?",
+null
+],
+"f10": [
+"Stresle nasıl başa çıkarsın?",
+"{name} stresle nasıl başa çıkar?",
+[
+"Konuşarak",
+"Sessizleşerek",
+"Yiyerek",
+"Dizi ya da oyunla oyalanarak",
+"Kendini meşgul ederek"
+]
+],
+"f11": [
+"Mesaj mı arama mı?",
+"{name} mesajı mı aramayı mı tercih eder?",
+[
+"Mesaj",
+"Arama"
+]
+],
+"f12": [
+"Yeni yemekler konusunda ne kadar maceracısın? (1–10)",
+"{name} yeni yemekler konusunda ne kadar maceracı? (1–10)",
+null
+],
+"f13": [
+"Hangi hayal tatilini seçerdin?",
+"{name} hangi hayal tatilini seçerdi?",
+[
+"Bir plaj",
+"Dağlar",
+"Büyük bir şehir",
+"Yol tatili",
+"Tarihi tur"
+]
+],
+"f14": [
+"Doğru mu yanlış mı: kedi yerine köpek seçerdin.",
+"Doğru mu yanlış mı: {name} kedi yerine köpek seçerdi.",
+null
+],
+"f15": [
+"En büyük korkun ne?",
+"{name} için en büyük korku ne?",
+[
+"Yükseklik",
+"Topluluk önünde konuşmak",
+"Böcekler",
+"Yalnız kalmak",
+"Başarısızlık"
+]
+],
+"f16": [
+"Hayalindeki iş ne?",
+"{name} için hayaldeki iş ne?",
+null
+],
+"f17": [
+"Telefonun genelde sessizde mi zilde mi?",
+"{name} kişisinin telefonu genelde sessizde mi zilde mi?",
+[
+"Sessizde",
+"Zilde ya da titreşimde"
+]
+],
+"f18": [
+"Piyango çıksa ilk ne yapardın?",
+"{name} piyango çıksa ilk ne yapardı?",
+[
+"Seyahat",
+"Ev almak",
+"Yatırım yapmak",
+"Herkese ısmarlamak",
+"Teknolojik alet almak"
+]
+],
+"f19": [
+"Doğru mu yanlış mı: gizli bir yeteneğin var.",
+"Doğru mu yanlış mı: {name} kişisinin çoğu kişinin bilmediği gizli bir yeteneği var.",
+null
+],
+"f20": [
+"Ne kadar dakiksin? (1 = hep geç, 10 = hep erken)",
+"{name} ne kadar dakik? (1 = hep geç, 10 = hep erken)",
+null
+],
+"f21": [
+"En sevdiğin mevsim hangisi?",
+"{name} için en sevilen mevsim hangisi?",
+[
+"Yaz",
+"Muson",
+"Sonbahar",
+"Kış",
+"İlkbahar"
+]
+],
+"f22": [
+"Deniz mi dağ mı?",
+"{name} denizi mi dağı mı tercih eder?",
+[
+"Deniz",
+"Dağ"
+]
+],
+"f23": [
+"Sevgi dilin ne?",
+"{name} kişisinin sevgi dili ne?",
+[
+"Onaylayan sözler",
+"Kaliteli zaman",
+"Hediyeler",
+"Hizmet davranışları",
+"Sarılmak"
+]
+],
+"f24": [
+"En çok kullandığın emoji hangisi?",
+"{name} en çok hangi emojiyi kullanır?",
+null
+],
+"f25": [
+"İdeal yağmurlu günün nasıl?",
+"{name} için ideal yağmurlu gün nasıl?",
+[
+"Evde film",
+"Çay ve uzun sohbet",
+"Yine de yürüyüşe çıkmak",
+"Şekerleme",
+"Sıcak bir şey pişirmek"
+]
+],
+"f26": [
+"Sürprizleri mi planları mı seversin?",
+"{name} sürprizleri mi planları mı sever?",
+[
+"Sürprizler",
+"Planlar"
+]
+],
+"f27": [
+"Mesajlara genelde nasıl cevap verirsin?",
+"{name} mesajlara genelde nasıl cevap verir?",
+[
+"Hemen",
+"Birkaç saat sonra",
+"Sesli mesajla",
+"Sadece caps ile",
+"Aklına geldiğinde"
+]
+],
+"f28": [
+"Ne kadar rekabetçisin? (1-10)",
+"{name} ne kadar rekabetçi? (1-10)",
+null
+],
+"f29": [
+"Vazgeçilmez içecek siparişin ne?",
+"{name} için vazgeçilmez içecek siparişi ne?",
+[
+"Çay",
+"Kahve",
+"Gazlı içecek",
+"Meyve suyu",
+"Su"
+]
+],
+"f30": [
+"Doğru mu yanlış mı: duşta şarkı söylersin.",
+"Doğru mu yanlış mı: {name} duşta şarkı söyler.",
+null
+],
+"f31": [
+"En çok ne tür müzik dinlersin?",
+"{name} en çok ne tür müzik dinler?",
+[
+"Bollywood",
+"Pop",
+"Hip hop",
+"Indie",
+"Eski klasikler"
+]
+],
+"f32": [
+"En çok tekrar izlediğin film ya da dizi hangisi?",
+"{name} en çok hangi film ya da diziyi tekrar izledi?",
+null
+],
+"f33": [
+"Evde sakin bir gece mi dışarıda çılgın bir gece mi?",
+"{name} evde sakin bir gece mi dışarıda çılgın bir gece mi seçer?",
+[
+"Evde sakin gece",
+"Dışarıda çılgın gece"
+]
+],
+"f34": [
+"Sırada ne öğrenmek isterdin?",
+"{name} sırada ne öğrenmek isterdi?",
+[
+"Bir dil",
+"Bir enstrüman",
+"Yemek yapmak",
+"Kodlama",
+"Fotoğrafçılık"
+]
+],
+"c01": [
+"İdeal randevu gecen nasıl?",
+"{name} için ideal randevu gecesi nasıl?",
+[
+"Dışarıda akşam yemeği",
+"Evde film",
+"Uzun bir araba gezisi",
+"Macera aktivitesi",
+"Birlikte yemek yapmak"
+]
+],
+"c02": [
+"Sevgi dilin ne?",
+"{name} kişisinin sevgi dili ne?",
+[
+"Onaylayan sözler",
+"Kaliteli zaman",
+"Hediyeler",
+"Hizmet davranışları",
+"Sarılmak"
+]
+],
+"c03": [
+"Planlı mısın spontane mi?",
+"{name} planlı mı spontane mi?",
+[
+"Planlı",
+"Spontane"
+]
+],
+"c04": [
+"En çok ne almak hoşuna giderdi?",
+"{name} en çok ne almaktan hoşlanırdı?",
+[
+"Sürpriz hediye",
+"El yazısı not",
+"Planlanmış bir gezi",
+"Ev yemeği",
+"Ona özel hazırlanmış çalma listesi"
+]
+],
+"c05": [
+"En büyük yeşil bayrağın ne?",
+"{name} kişisinin en büyük yeşil bayrağı ne?",
+[
+"Dürüstlük",
+"Mizah",
+"İyilik",
+"Sadakat",
+"Hırs"
+]
+],
+"c06": [
+"Doğru mu yanlış mı: yaptığımız planların küçük detaylarını hatırlarsın.",
+"Doğru mu yanlış mı: {name} birlikte yaptığınız planların küçük detaylarını hatırlar.",
+null
+],
+"c07": [
+"Ne kadar romantiksin? (1–10)",
+"{name} ne kadar romantik? (1–10)",
+null
+],
+"c08": [
+"Hayalindeki kaçamak nereye?",
+"{name} için hayaldeki kaçamak nereye?",
+[
+"Bir plaj",
+"Dağlar",
+"Avrupa şehirleri turu",
+"Vahşi yaşam safarisi",
+"Evde rahat bir tatil"
+]
+],
+"c09": [
+"Koltukta sarılmak mı yürüyüşe çıkmak mı?",
+"{name} koltukta sarılmayı mı yürüyüşe çıkmayı mı tercih eder?",
+[
+"Koltukta sarılmak",
+"Yürüyüşe çıkmak"
+]
+],
+"c10": [
+"Hangi lakapla çağrılmayı seversin?",
+"{name} hangi lakapla çağrılmayı sever?",
+null
+],
+"c11": [
+"Kavgadan sonra nasıl özür dilersin?",
+"{name} kavgadan sonra nasıl özür diler?",
+[
+"Hemen özür diler",
+"Uzun bir mesaj yazar",
+"Yemek getirir",
+"Biraz alan tanır, sonra konuşur",
+"Şaka yapar"
+]
+],
+"c12": [
+"Bir partnerde seni en çok ne sinir eder?",
+"Bir partnerde {name} kişisini en çok ne sinir eder?",
+[
+"Mesajların görmezden gelinmesi",
+"Geç kalmak",
+"Dağınıklık",
+"Dinlememek",
+"Fazla harcamak"
+]
+],
+"c13": [
+"Sürprizleri ne kadar seversin? (1–10)",
+"{name} sürprizleri ne kadar sever? (1–10)",
+null
+],
+"c14": [
+"Doğru mu yanlış mı: partiye gitmektense evde kalmayı tercih edersin.",
+"Doğru mu yanlış mı: {name} partiye gitmektense evde kalmayı tercih eder.",
+null
+],
+"c15": [
+"Tembel bir pazarı geçirmenin en sevdiğin yolu ne?",
+"{name} için tembel bir pazarı geçirmenin en sevilen yolu ne?",
+[
+"Geç saate kadar uyumak",
+"Dizi maratonu",
+"Güzel bir şey pişirmek",
+"Dışarıda brunch",
+"Hiçbir şey yapmamak"
+]
+],
+"c16": [
+"Tatlı mı tuzlu mu?",
+"{name} tatlıcı mı tuzlucu mu?",
+[
+"Tatlı",
+"Tuzlu"
+]
+],
+"c17": [
+"Bizimle ilgili en sevdiğin anı ne?",
+"{name} için seninle en sevilen anı ne?",
+null
+],
+"c18": [
+"Hayalindeki evin havası nasıl?",
+"{name} için hayaldeki evin havası nasıl?",
+[
+"Şirin bir kulübe",
+"Şehirde bir daire",
+"Sahil evi",
+"Bahçeli villa",
+"Dağ evi"
+]
+],
+"c19": [
+"Doğru mu yanlış mı: ilk günlerimizden bir şeyi hâlâ saklıyorsun.",
+"Doğru mu yanlış mı: {name} ilk günlerinizden bir şeyi hâlâ saklıyor.",
+null
+],
+"c20": [
+"En çok hangi bayramı ya da özel günü seversin?",
+"{name} en çok hangi bayramı ya da özel günü sever?",
+[
+"Diwali",
+"Yılbaşı gecesi",
+"Noel",
+"Holi",
+"Doğum günleri"
+]
+],
+"c21": [
+"Sürpriz planlamakta ne kadar iyisin? (1–10)",
+"{name} sürpriz planlamakta ne kadar iyi? (1–10)",
+null
+],
+"c22": [
+"Senin için mükemmel yıl dönümü nasıl olur?",
+"{name} için mükemmel yıl dönümü nasıl olur?",
+[
+"Şık bir akşam yemeği",
+"Sakin bir ev tatili",
+"Bir gezi",
+"Hediyeler ve pasta",
+"Her şeyin başladığı yere dönmek"
+]
+],
+"c23": [
+"İlişkide daha çok mesajcı mısın aramacı mı?",
+"{name} ilişkide daha çok mesajcı mı aramacı mı?",
+[
+"Mesajcı",
+"Aramacı"
+]
+],
+"c24": [
+"Açlıktan sinirlendiğinde nasıl olursun?",
+"{name} açlıktan sinirlendiğinde nasıl olur?",
+[
+"Sessiz",
+"Ters",
+"Dramatik",
+"Şakaya vurur",
+"Gayet iyi"
+]
+],
+"c25": [
+"Seni en çok ne değerli hissettirir?",
+"{name} kişisini en çok ne değerli hissettirir?",
+[
+"İçten bir iltifat",
+"Ev işlerinde yardım",
+"Tüm dikkatin ona",
+"Düşünceli bir hediye",
+"Sürpriz bir plan"
+]
+],
+"c26": [
+"Sabah sarılmaları mı gece yarısı sohbetleri mi?",
+"{name} sabah sarılmalarını mı gece yarısı sohbetlerini mi seçer?",
+[
+"Sabah sarılmaları",
+"Gece yarısı sohbetleri"
+]
+],
+"c27": [
+"İlk buluşma için nereyi seçerdin?",
+"{name} ilk buluşma için nereyi seçerdi?",
+[
+"Bir kafe",
+"Park ya da sahil",
+"Sinema",
+"Sokak lezzetleri",
+"Konser"
+]
+],
+"c28": [
+"Tarihleri hatırlamakta ne kadar iyisin? (1-10)",
+"{name} tarihleri hatırlamakta ne kadar iyi? (1-10)",
+null
+],
+"c29": [
+"Doğru mu yanlış mı: partnerinin en sevdiği hobiyi seve seve denerdin.",
+"Doğru mu yanlış mı: {name} partnerinin en sevdiği hobiyi seve seve denerdi.",
+null
+],
+"c30": [
+"Hangi şarkı sana bizi hatırlatıyor?",
+"Hangi şarkı {name} kişisine ikinizi hatırlatıyor?",
+null
+],
+"c31": [
+"Bir başarıyı kutlamanın hayalindeki yolu ne?",
+"{name} için bir başarıyı kutlamanın hayaldeki yolu ne?",
+[
+"Şık akşam yemeği",
+"Arkadaşlarla parti",
+"Baş başa sakin gece",
+"Kısa bir gezi",
+"Yeni kıyafet ya da alet"
+]
+],
+"c32": [
+"Birlikte yemek yapmak mı sipariş vermek mi?",
+"{name} birlikte yemek yapmayı mı sipariş vermeyi mi tercih eder?",
+[
+"Birlikte yemek yapmak",
+"Sipariş vermek"
+]
+],
+"c33": [
+"Uzun süreli bir partnerde en çok neye değer verirsin?",
+"{name} uzun süreli bir partnerde en çok neye değer verir?",
+[
+"Güven",
+"Mizah",
+"Hırs",
+"İyilik",
+"Ortak hedefler"
+]
+],
+"c34": [
+"Beş yıl sonra bizi nerede hayal ediyorsun?",
+"{name} beş yıl sonra ikinizi nerede hayal ediyor?",
+null
+]
+}
+}
