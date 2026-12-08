@@ -76,6 +76,15 @@ p { margin: 0 0 1em; }
 @keyframes enter { from { scale: 0; opacity: 0; } to { scale: 1; opacity: 1; } }
 @keyframes boop { 0% { scale: 1; } 35% { scale: 1.35; rotate: 20deg; } 70% { scale: .9; } 100% { scale: 1; } }
 @keyframes burst { from { translate: 0 0; scale: 1; opacity: 1; } to { translate: var(--bx) var(--by); scale: .3; opacity: 0; } }
+.try-one .card { max-width: 640px; margin: 0 auto; }
+.try-top { display: flex; justify-content: space-between; align-items: center; }
+.try-one h3 { font-family: var(--serif); font-size: 1.6rem; margin: 10px 0 14px; }
+.try-result { min-height: 1.5em; margin: 14px 0 10px; font-weight: 700; display: flex; align-items: center; gap: 6px; }
+.try-result .sticker-inline { width: 28px; height: 28px; }
+.try-one .chip.right { background: var(--good); color: #fff; }
+.try-one .chip.wrong { text-decoration: line-through; opacity: .7; }
+.try-one .chip:disabled { cursor: default; background: #fff; }
+.try-one .chip.right:disabled { background: var(--good); }
 .card:hover .step-top .sticker-inline { animation: wiggle .5s ease-in-out; }
 @keyframes wiggle { 25% { rotate: -12deg; } 75% { rotate: 12deg; } }
 .d1 { top: 4%; left: 2%; rotate: -12deg; }
@@ -339,6 +348,9 @@ input[type=range] { width: 100%; accent-color: var(--hot); height: 36px; }
     border: 2px solid var(--ink); border-radius: var(--radius); box-shadow: var(--shadow); flex-direction: column; align-items: stretch;
   }
   .action-bar .btn { flex: none; width: 100%; }
+  /* column layout: the error must not take a full flex-basis, or the button wraps into a second column and overflows */
+  .action-bar { flex-wrap: nowrap; }
+  .action-bar .error { flex: none; }
   .qcard-title { font-size: 1.6rem; }
 
   /* play */

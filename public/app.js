@@ -170,6 +170,8 @@ function renderHome() {
     hero,
     h('div', { class: 'marquee', 'aria-hidden': 'true' }, h('div', { class: 'marquee-track' }, strip)),
 
+    tryOne(),
+
     h('section', { class: 'section' },
       h('h2', { class: 'center' }, 'four steps, zero sign-ups'),
       h('div', { class: 'grid four' },
@@ -181,6 +183,12 @@ function renderHome() {
 
     lab,
 
+    h('section', { class: 'section' },
+      h('h2', { class: 'center' }, 'pick your test'),
+      h('div', { class: 'grid two' },
+        modeCard('friend', 'smiley', 'Friendship test', 'For besties, roommates and the group chat. Who really pays attention?', 'teal'),
+        modeCard('couple', 'heart', 'Couple test', 'For partners and crushes. Does your person know your love language?', 'pink'))),
+
     saved.length
       ? h('section', { class: 'section' },
           h('h2', {}, 'your tests'),
@@ -191,7 +199,7 @@ function renderHome() {
                 t.round > 1 ? h('span', { class: 'pill sun' }, 'round ' + t.round) : null,
                 h('h3', { class: 'overflow-safe' }, t.title || 'My test'),
                 h('p', { class: 'muted' }, 'Open dashboard')))))
-      : null
+      : '' // replaceChildren would print null as text
   );
   focusMain();
   loadLab(lab);
@@ -244,6 +252,40 @@ async function loadLab(el) {
       h('p', { class: 'hint center' }, 'Anonymous totals from every Whimsi test. No names, ever.'));
     el.hidden = false;
   } catch { /* the lab is optional */ }
+}
+
+// A playable sample question, so visitors get the idea before making their own.
+const SAMPLES = [
+  { ask: "What's Mira's go-to comfort food?", options: ['Pizza', 'Biryani', 'Noodles', 'Desserts'], answer: 'Biryani' },
+  { ask: 'Is Mira a morning person or a night owl?', options: ['Morning person', 'Night owl'], answer: 'Night owl' },
+  { ask: 'What is Mira most likely doing at 2am?', options: ['Scrolling reels', 'Raiding the fridge', 'Overthinking', 'Sleeping'], answer: 'Overthinking' },
+];
+function tryOne() {
+  let i = 0;
+  const body = h('div', { class: 'try-body' });
+  const show = () => {
+    const q = SAMPLES[i];
+    const result = h('p', { class: 'try-result', role: 'status' });
+    const chips = q.options.map((opt) => h('button', { type: 'button', class: 'chip', 'aria-pressed': 'false', onclick: () => {
+      chips.forEach((c) => { c.disabled = true; if (c.textContent === q.answer) c.classList.add('right'); });
+      const ok = opt === q.answer;
+      if (!ok) chips[q.options.indexOf(opt)].classList.add('wrong');
+      result.replaceChildren(stk(ok ? 'crown' : 'cloud', 'sm'),
+        ok ? ' Nailed it. Now imagine ten of these about you.' : ` So close. Mira picked ${q.answer}. That is the fun part.`);
+      next.hidden = false;
+    } }, opt));
+    const next = h('button', { type: 'button', class: 'btn small', hidden: true, onclick: () => { i = (i + 1) % SAMPLES.length; show(); } }, 'Another one');
+    body.replaceChildren(
+      h('h3', {}, q.ask),
+      h('div', { class: 'chips', role: 'group', 'aria-label': 'Your guess' }, chips),
+      result,
+      h('div', { class: 'row' }, next, h('a', { class: 'btn primary small', href: '/create?mode=friend', 'data-link': true }, 'Make mine')));
+  };
+  show();
+  return h('section', { class: 'section try-one' },
+    h('div', { class: 'card sun' },
+      h('div', { class: 'try-top' }, h('span', { class: 'pill pink' }, 'try one'), stk('magnifier', 'sm')),
+      body));
 }
 
 function stepCard(n, title, text, stickerName, tone) {
