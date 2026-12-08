@@ -43,6 +43,11 @@ function h(tag, props, ...kids) {
 
 // A drawn sticker inline (size: '', 'sm', 'lg') or as absolutely-placed decoration.
 const stk = (name, size, extra) => h('span', { class: 'sticker-inline' + (size ? ' ' + size : '') + (extra ? ' ' + extra : ''), 'aria-hidden': 'true' }, sticker(name));
+// Buy Me a Coffee username. Empty hides every support link.
+const BMC_USERNAME = '';
+const supportLink = (label) => BMC_USERNAME
+  ? h('a', { class: 'btn support', href: 'https://buymeacoffee.com/' + encodeURIComponent(BMC_USERNAME), target: '_blank', rel: 'noopener' }, stk('heart'), label)
+  : null;
 const deco = (name, pos) => h('span', { class: 'deco ' + pos, 'aria-hidden': 'true' }, sticker(name));
 
 function bar(percent, tone, label) {
@@ -806,7 +811,8 @@ async function renderResult(token) {
           () => window.WhimsiCards.scoreCard({ guesserName: r.guesserName, creatorName: r.creatorName, tierTitle: r.tier.title, tierSticker: r.tier.sticker, score: r.score, total: r.total, percent: r.tier.percent }),
           'whimsi-score.png', msg),
         r.duel ? duelPanel({ name: r.duel.youName, percent: r.duel.youPercent }, { name: r.duel.themName, percent: r.duel.themPercent }, r.duel.pending) : null,
-        r.isReply ? null : replyCard(r, token)),
+        r.isReply ? null : replyCard(r, token),
+        BMC_USERNAME ? h('p', { class: 'support-note' }, 'Had fun? Whimsi is free to play. ', supportLink('Buy me a coffee')) : null),
       h('div', {},
         h('h2', {}, 'the receipts'),
         h('ul', { class: 'breakdown' },
@@ -1181,4 +1187,5 @@ async function renderPrivacy() {
   focusMain();
 }
 
+if (BMC_USERNAME) document.querySelector('.footer p').append(' ', supportLink('Buy me a coffee'));
 render();
