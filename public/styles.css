@@ -214,6 +214,7 @@ input[type=range] { width: 100%; accent-color: var(--hot); height: 36px; }
 .qcard { margin-bottom: 16px; }
 .qcard-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 14px; }
 .qcard-title { font-family: var(--serif); font-size: 1.45rem; line-height: 1.15; margin: 6px 0 0; }
+.qcard-top .pill { margin-bottom: 6px; line-height: 1.35; }
 .qcard-tools { display: flex; gap: 6px; flex-shrink: 0; }
 .qcard.done { border-color: var(--good); }
 .icon-btn { width: 44px; height: 44px; padding: 0; display: inline-flex; align-items: center; justify-content: center; background: transparent; border: 0; cursor: pointer; border-radius: 50%; }
