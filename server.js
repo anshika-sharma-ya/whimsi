@@ -1,6 +1,5 @@
 'use strict';
 
-<<<<<<< HEAD
 // Whimsi server: zero dependencies (node:http + node:sqlite).
 // No accounts: a test has a public share slug and a private dashboard token.
 //
@@ -12,10 +11,6 @@
 //   RETENTION_DAYS      delete tests with no activity for this many days (default 365, 0 = keep forever)
 //   TRUST_PROXY         set to 1 when behind a reverse proxy, so rate limits use the real client IP
 //   CONTACT_EMAIL       shown on the privacy page
-=======
-// Whimsi Quiz server: zero dependencies (node:http + node:sqlite).
-// No accounts: a test has a public share slug and a private dashboard token.
->>>>>>> 498634393467c4a6e8ff12620418dc4eb677462d
 
 const http = require('node:http');
 const fs = require('node:fs');
@@ -28,14 +23,11 @@ const { cleanText, checkText } = require('./moderation');
 const PORT = Number(process.env.PORT) || 3000;
 const DB_PATH = process.env.DB_PATH || path.join(__dirname, 'data', 'whimsi.db');
 const PUBLIC_DIR = path.join(__dirname, 'public');
-<<<<<<< HEAD
 const ANTHROPIC_MODEL = process.env.ANTHROPIC_MODEL || 'claude-sonnet-5-5';
 const ANTHROPIC_API_URL = process.env.ANTHROPIC_API_URL || 'https://api.anthropic.com/v1/messages';
 const RETENTION_DAYS = process.env.RETENTION_DAYS === undefined ? 365 : Math.max(0, Number(process.env.RETENTION_DAYS) || 0);
 const TRUST_PROXY = process.env.TRUST_PROXY === '1';
 const CONTACT_EMAIL = (process.env.CONTACT_EMAIL || '').trim().slice(0, 120);
-=======
->>>>>>> 498634393467c4a6e8ff12620418dc4eb677462d
 
 if (DB_PATH !== ':memory:') fs.mkdirSync(path.dirname(DB_PATH), { recursive: true });
 const db = new DatabaseSync(DB_PATH);
@@ -48,14 +40,10 @@ db.exec(`
     admin_token TEXT UNIQUE NOT NULL,
     creator_name TEXT NOT NULL,
     mode TEXT NOT NULL,
-<<<<<<< HEAD
     created_at INTEGER NOT NULL,
     parent_id INTEGER REFERENCES tests(id) ON DELETE SET NULL,
     round INTEGER NOT NULL DEFAULT 1,
     versus_attempt_id INTEGER REFERENCES attempts(id) ON DELETE SET NULL
-=======
-    created_at INTEGER NOT NULL
->>>>>>> 498634393467c4a6e8ff12620418dc4eb677462d
   );
   CREATE TABLE IF NOT EXISTS questions (
     id INTEGER PRIMARY KEY,
@@ -87,7 +75,6 @@ db.exec(`
   CREATE INDEX IF NOT EXISTS idx_answers_attempt ON answers(attempt_id);
 `);
 
-<<<<<<< HEAD
 // Migration for databases created before Round 2 existed.
 {
   const cols = db.prepare('PRAGMA table_info(tests)').all().map((c) => c.name);
@@ -113,13 +100,6 @@ const q = {
   testBySlug: db.prepare('SELECT * FROM tests WHERE slug = ?'),
   testByToken: db.prepare('SELECT * FROM tests WHERE admin_token = ?'),
   testById: db.prepare('SELECT * FROM tests WHERE id = ?'),
-=======
-const q = {
-  insertTest: db.prepare('INSERT INTO tests (slug, admin_token, creator_name, mode, created_at) VALUES (?,?,?,?,?)'),
-  insertQuestion: db.prepare('INSERT INTO questions (test_id, position, type, text, options, correct_answer, bank_id, tag) VALUES (?,?,?,?,?,?,?,?)'),
-  testBySlug: db.prepare('SELECT * FROM tests WHERE slug = ?'),
-  testByToken: db.prepare('SELECT * FROM tests WHERE admin_token = ?'),
->>>>>>> 498634393467c4a6e8ff12620418dc4eb677462d
   questions: db.prepare('SELECT * FROM questions WHERE test_id = ? ORDER BY position'),
   insertAttempt: db.prepare('INSERT INTO attempts (token, test_id, guesser_name, created_at) VALUES (?,?,?,?)'),
   insertAnswer: db.prepare('INSERT INTO answers (attempt_id, question_id, given, is_correct) VALUES (?,?,?,?)'),
@@ -133,10 +113,6 @@ const q = {
     'SELECT a.id FROM answers a JOIN attempts t ON t.id = a.attempt_id WHERE a.id = ? AND t.test_id = ?'
   ),
   setCorrect: db.prepare('UPDATE answers SET is_correct = ? WHERE id = ?'),
-<<<<<<< HEAD
-=======
-  attemptCount: db.prepare('SELECT COUNT(*) AS n FROM attempts WHERE test_id = ?'),
->>>>>>> 498634393467c4a6e8ff12620418dc4eb677462d
 };
 
 // ---------- helpers ----------
@@ -162,7 +138,6 @@ const MODES = ['friend', 'couple'];
 const TYPES = ['mc', 'tot', 'tf', 'slider', 'text'];
 const MIN_Q = 5;
 const MAX_Q = 15;
-<<<<<<< HEAD
 const ROUND2_COUNT = 6;
 
 const TAG_LABELS = {
@@ -226,8 +201,6 @@ function pickDefaults(mode, n = 10) {
   }
   return out;
 }
-=======
->>>>>>> 498634393467c4a6e8ff12620418dc4eb677462d
 
 const normAnswer = (s) =>
   String(s).toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, '').replace(/\s+/g, ' ').trim();
@@ -252,7 +225,6 @@ function grade(question, given) {
   }
 }
 
-<<<<<<< HEAD
 // `sticker` names map to drawings in public/stickers.js.
 const TIERS = {
   friend: [
@@ -268,29 +240,12 @@ const TIERS = {
     { min: 50, sticker: 'flower', title: 'Sweet and growing', blurb: 'A great start. Date night to fill in the gaps?' },
     { min: 30, sticker: 'cloud', title: 'Needs a date night', blurb: 'Hmm. Time to ask more questions and listen to the answers.' },
     { min: 0, sticker: 'magnifier', title: 'Wait, who are you?', blurb: 'Did you two just meet? Fresh start, then.' },
-=======
-const TIERS = {
-  friend: [
-    { min: 90, emoji: '👑', title: 'Ride or die', blurb: 'You know them better than they know themselves. Friendship goals.' },
-    { min: 70, emoji: '💖', title: 'Certified bestie', blurb: 'Solid! You clearly pay attention to the little things.' },
-    { min: 50, emoji: '🌼', title: 'Good friend, still learning', blurb: 'Not bad at all. A few more hangouts and you will ace it.' },
-    { min: 30, emoji: '🫠', title: 'Acquaintance energy', blurb: 'Some lucky guesses in there. Time for a catch-up!' },
-    { min: 0, emoji: '🕵️', title: 'Strangers in disguise', blurb: 'Plot twist: who even are you two? Start over with coffee.' },
-  ],
-  couple: [
-    { min: 90, emoji: '💘', title: 'Soulmate status', blurb: 'You are basically reading their mind. Adorable.' },
-    { min: 70, emoji: '💕', title: 'Power couple', blurb: 'You really know your person. A few details to polish!' },
-    { min: 50, emoji: '🌷', title: 'Sweet and growing', blurb: 'A great start. Date night to fill in the gaps?' },
-    { min: 30, emoji: '🙈', title: 'Needs a date night', blurb: 'Hmm. Time to ask more questions and listen to the answers.' },
-    { min: 0, emoji: '🧐', title: 'Wait, who are you?', blurb: 'Did you two just meet? Fresh start, then.' },
->>>>>>> 498634393467c4a6e8ff12620418dc4eb677462d
   ],
 };
 
 function tierFor(mode, correct, total) {
   const pct = total ? Math.round((correct / total) * 100) : 0;
   const t = TIERS[mode].find((x) => pct >= x.min);
-<<<<<<< HEAD
   return { percent: pct, sticker: t.sticker, title: t.title, blurb: t.blurb };
 }
 
@@ -321,68 +276,22 @@ function normalizeQuestionDef(item, creatorName, label) {
   }
   return { type, text, options, tag: 'custom' };
 }
-=======
-  return { percent: pct, emoji: t.emoji, title: t.title, blurb: t.blurb };
-}
-
-// ---------- validation of incoming tests ----------
->>>>>>> 498634393467c4a6e8ff12620418dc4eb677462d
 
 function validateQuestionInput(item, creatorName, index) {
   if (!item || typeof item !== 'object') throw bad(`Question ${index + 1} is invalid.`);
   const label = `Question ${index + 1}`;
-<<<<<<< HEAD
   let def;
   let bankId = null;
-=======
-  let type;
-  let text;
-  let options = null;
-  let bankId = null;
-  let tag = null;
->>>>>>> 498634393467c4a6e8ff12620418dc4eb677462d
 
   if (item.bankId) {
     const b = BANK_BY_ID.get(String(item.bankId));
     if (!b) throw bad(`${label} refers to an unknown starter question.`);
-<<<<<<< HEAD
     def = { type: b.type, text: b.text.replace(/\{name\}/g, creatorName), options: b.options, tag: b.tag };
     bankId = b.id;
   } else {
     def = normalizeQuestionDef(item, creatorName, label);
   }
   const { type, text, options, tag } = def;
-=======
-    type = b.type;
-    text = b.text.replace(/\{name\}/g, creatorName);
-    options = b.options;
-    bankId = b.id;
-    tag = b.tag;
-  } else {
-    type = String(item.type || '');
-    if (!TYPES.includes(type)) throw bad(`${label} has an unknown type.`);
-    text = cleanText(item.text).replace(/\{name\}/g, creatorName);
-    const err = checkText(text, { max: 140, min: 5, label });
-    if (err) throw bad(err);
-    tag = 'custom';
-    if (type === 'tf') {
-      options = ['True', 'False'];
-    } else if (type === 'mc' || type === 'tot') {
-      if (!Array.isArray(item.options)) throw bad(`${label} needs answer options.`);
-      options = item.options.map(cleanText).filter(Boolean);
-      const min = type === 'tot' ? 2 : 2;
-      const max = type === 'tot' ? 2 : 5;
-      if (options.length < min || options.length > max)
-        throw bad(`${label} needs ${type === 'tot' ? 'exactly 2' : '2 to 5'} options.`);
-      if (new Set(options.map((o) => o.toLowerCase())).size !== options.length)
-        throw bad(`${label} has duplicate options.`);
-      options.forEach((o, i) => {
-        const e = checkText(o, { max: 40, min: 1, label: `${label}, option ${i + 1}` });
-        if (e) throw bad(e);
-      });
-    }
-  }
->>>>>>> 498634393467c4a6e8ff12620418dc4eb677462d
 
   // The creator's own answer.
   let answer = item.answer;
@@ -412,7 +321,6 @@ function createTest(body) {
   if (!Array.isArray(items) || items.length < MIN_Q || items.length > MAX_Q)
     throw bad(`A test needs ${MIN_Q} to ${MAX_Q} questions.`);
 
-<<<<<<< HEAD
   let parent = null;
   if (body.parentToken) {
     parent = q.testByToken.get(String(body.parentToken));
@@ -430,8 +338,6 @@ function createTest(body) {
     versusAttemptId = att.id;
   }
 
-=======
->>>>>>> 498634393467c4a6e8ff12620418dc4eb677462d
   const validated = items.map((it, i) => validateQuestionInput(it, creatorName, i));
   const seen = new Set();
   for (const v of validated) {
@@ -442,16 +348,10 @@ function createTest(body) {
 
   const slug = makeSlug();
   const adminToken = makeToken();
-<<<<<<< HEAD
   const round = parent ? Math.min(parent.round + 1, 99) : 1;
   db.exec('BEGIN');
   try {
     const info = q.insertTest.run(slug, adminToken, creatorName, mode, Date.now(), parent ? parent.id : null, round, versusAttemptId);
-=======
-  db.exec('BEGIN');
-  try {
-    const info = q.insertTest.run(slug, adminToken, creatorName, mode, Date.now());
->>>>>>> 498634393467c4a6e8ff12620418dc4eb677462d
     const testId = Number(info.lastInsertRowid);
     validated.forEach((v, i) => {
       q.insertQuestion.run(testId, i, v.type, v.text, v.options ? JSON.stringify(v.options) : null, v.answer, v.bankId, v.tag);
@@ -461,11 +361,7 @@ function createTest(body) {
     db.exec('ROLLBACK');
     throw e;
   }
-<<<<<<< HEAD
   return { slug, adminToken, round };
-=======
-  return { slug, adminToken };
->>>>>>> 498634393467c4a6e8ff12620418dc4eb677462d
 }
 
 // ---------- public views ----------
@@ -477,7 +373,6 @@ const publicQuestion = (row) => ({
   options: row.options ? JSON.parse(row.options) : null,
 });
 
-<<<<<<< HEAD
 // Two-way mode: how well did this test's creator do on the test they are replying to?
 function versusInfo(test) {
   if (!test.versus_attempt_id) return null;
@@ -499,13 +394,10 @@ function versusInfo(test) {
   };
 }
 
-=======
->>>>>>> 498634393467c4a6e8ff12620418dc4eb677462d
 function getPublicTest(slug) {
   const test = q.testBySlug.get(slug);
   if (!test) throw new HttpError(404, 'This test does not exist (or the link is mistyped).');
   const questions = q.questions.all(test.id).map(publicQuestion);
-<<<<<<< HEAD
   const v = versusInfo(test);
   return {
     creatorName: test.creator_name,
@@ -514,9 +406,6 @@ function getPublicTest(slug) {
     versus: v ? { challengerName: v.challengerName, opponentName: v.opponentName, challengerScore: v.score, challengerTotal: v.total } : null,
     questions,
   };
-=======
-  return { creatorName: test.creator_name, mode: test.mode, questions };
->>>>>>> 498634393467c4a6e8ff12620418dc4eb677462d
 }
 
 function submitAttempt(slug, body) {
@@ -582,7 +471,6 @@ function buildResult(test, attempt) {
       status: a.is_correct === 1 ? 'right' : a.is_correct === 0 ? 'wrong' : 'pending',
     };
   });
-<<<<<<< HEAD
   // Head to head: only when the attempter is the person the creator was replying to.
   let duel = null;
   const v = versusInfo(test);
@@ -601,34 +489,25 @@ function buildResult(test, attempt) {
       pending: pending > 0 || v.pending > 0,
     };
   }
-=======
->>>>>>> 498634393467c4a6e8ff12620418dc4eb677462d
   return {
     creatorName: test.creator_name,
     guesserName: attempt.guesser_name,
     mode: test.mode,
-<<<<<<< HEAD
     round: test.round,
-=======
->>>>>>> 498634393467c4a6e8ff12620418dc4eb677462d
     score: correct,
     total: questions.length,
     pending,
     tier: tierFor(test.mode, correct, questions.length),
     breakdown,
     shareSlug: test.slug,
-<<<<<<< HEAD
     isReply: !!test.versus_attempt_id,
     duel,
-=======
->>>>>>> 498634393467c4a6e8ff12620418dc4eb677462d
   };
 }
 
 function getAttemptResult(token) {
   const attempt = q.attemptByToken.get(token);
   if (!attempt) throw new HttpError(404, 'Result not found.');
-<<<<<<< HEAD
   const test = q.testById.get(attempt.test_id);
   return buildResult(test, attempt);
 }
@@ -705,13 +584,6 @@ function buildInsights({ mode, guesserCount, questionStats, topics }) {
 
   return out;
 }
-=======
-  const test = db.prepare('SELECT * FROM tests WHERE id = ?').get(attempt.test_id);
-  return buildResult(test, attempt);
-}
-
-// ---------- creator dashboard (private link) ----------
->>>>>>> 498634393467c4a6e8ff12620418dc4eb677462d
 
 function getDashboard(adminToken) {
   const test = q.testByToken.get(adminToken);
@@ -734,18 +606,7 @@ function getDashboard(adminToken) {
     const rows = byAttempt.get(at.id) || [];
     const score = rows.filter((r) => r.is_correct === 1).length;
     const pending = rows.filter((r) => r.is_correct === null).length;
-<<<<<<< HEAD
     return { name: at.guesser_name, score, pending, total, at: at.created_at, tier: tierFor(test.mode, score, total) };
-=======
-    return {
-      name: at.guesser_name,
-      score,
-      pending,
-      total,
-      at: at.created_at,
-      tier: tierFor(test.mode, score, total),
-    };
->>>>>>> 498634393467c4a6e8ff12620418dc4eb677462d
   });
   // Rank: highest score first, earlier attempt wins ties.
   const ranked = guessers
@@ -765,10 +626,7 @@ function getDashboard(adminToken) {
       id: qu.id,
       text: qu.text,
       type: qu.type,
-<<<<<<< HEAD
       tag: qu.tag || 'custom',
-=======
->>>>>>> 498634393467c4a6e8ff12620418dc4eb677462d
       options: qu.options ? JSON.parse(qu.options) : null,
       correctAnswer: qu.correct_answer,
       attempts: rows.length,
@@ -778,32 +636,18 @@ function getDashboard(adminToken) {
     };
   });
 
-<<<<<<< HEAD
   const topics = computeTopics(questions, byQuestion);
 
-=======
->>>>>>> 498634393467c4a6e8ff12620418dc4eb677462d
   const pendingReview = [];
   for (const at of attempts) {
     for (const a of byAttempt.get(at.id) || []) {
       if (a.is_correct === null) {
         const qu = questions.find((x) => x.id === a.question_id);
-<<<<<<< HEAD
         pendingReview.push({ answerId: a.id, guesser: at.guesser_name, question: qu.text, given: a.given, correctAnswer: qu.correct_answer });
-=======
-        pendingReview.push({
-          answerId: a.id,
-          guesser: at.guesser_name,
-          question: qu.text,
-          given: a.given,
-          correctAnswer: qu.correct_answer,
-        });
->>>>>>> 498634393467c4a6e8ff12620418dc4eb677462d
       }
     }
   }
 
-<<<<<<< HEAD
   const avgPercent = ranked.length
     ? Math.round((ranked.reduce((n, g) => n + g.score, 0) / (ranked.length * (total || 1))) * 100)
     : 0;
@@ -883,21 +727,6 @@ function purgeInactive() {
   return Number(info.changes);
 }
 
-=======
-  return {
-    creatorName: test.creator_name,
-    mode: test.mode,
-    shareSlug: test.slug,
-    totalQuestions: total,
-    guesserCount: attempts.length,
-    leaderboard: ranked,
-    winner: ranked.length ? ranked[0] : null,
-    questionStats,
-    pendingReview,
-  };
-}
-
->>>>>>> 498634393467c4a6e8ff12620418dc4eb677462d
 function gradeAnswer(adminToken, body) {
   const test = q.testByToken.get(adminToken);
   if (!test) throw new HttpError(404, 'Dashboard not found.');
@@ -907,7 +736,6 @@ function gradeAnswer(adminToken, body) {
   return { ok: true };
 }
 
-<<<<<<< HEAD
 // ---------- Round 2: new questions from how people did ----------
 
 // Everything already used by this test and the rounds before it.
@@ -1087,10 +915,6 @@ function clientIp(req) {
   return req.socket.remoteAddress || 'unknown';
 }
 
-=======
-// ---------- rate limiting (in memory, per IP) ----------
-
->>>>>>> 498634393467c4a6e8ff12620418dc4eb677462d
 const hits = new Map();
 function rateLimit(ip, bucket, limit, windowMs) {
   const key = bucket + '|' + ip;
@@ -1167,7 +991,6 @@ const MIME = {
   '.png': 'image/png',
   '.ico': 'image/x-icon',
   '.json': 'application/json',
-<<<<<<< HEAD
   '.txt': 'text/plain; charset=utf-8',
 };
 
@@ -1175,14 +998,6 @@ function serveStatic(req, res, pathname) {
   // Friendly URLs (/t/<slug>, /r/<token>, /d/<token>, /d/<token>/round2) are all handled by the single page app.
   let rel = pathname;
   if (/^\/(t|r|d)\/[\w-]+(\/round2)?\/?$/.test(pathname) || pathname === '/create' || pathname === '/privacy') rel = '/index.html';
-=======
-};
-
-function serveStatic(req, res, pathname) {
-  // Friendly URLs: /t/<slug>, /d/<token>, /r/<token> are all handled by the single page app.
-  let rel = pathname;
-  if (/^\/(t|d|r)\/[\w-]+\/?$/.test(pathname) || pathname === '/create') rel = '/index.html';
->>>>>>> 498634393467c4a6e8ff12620418dc4eb677462d
   if (rel === '/') rel = '/index.html';
 
   const filePath = path.normalize(path.join(PUBLIC_DIR, rel));
@@ -1202,7 +1017,6 @@ async function handleApi(req, res, pathname, ip) {
     const url = new URL(req.url, 'http://x');
     const mode = url.searchParams.get('mode');
     if (!MODES.includes(mode)) throw bad('Unknown mode.');
-<<<<<<< HEAD
     const items = BANK.filter((b) => b.mode === mode).map(toBuilderBankItem);
     return send(res, 200, { questions: items, defaults: pickDefaults(mode) });
   }
@@ -1222,16 +1036,6 @@ async function handleApi(req, res, pathname, ip) {
 
   if (method === 'GET' && pathname === '/api/config') {
     return send(res, 200, { aiEnabled: !!process.env.ANTHROPIC_API_KEY, retentionDays: RETENTION_DAYS, contactEmail: CONTACT_EMAIL || null });
-=======
-    const items = BANK.filter((b) => b.mode === mode).map((b) => ({
-      id: b.id,
-      type: b.type,
-      ask: b.ask,
-      options: b.options,
-      tag: b.tag,
-    }));
-    return send(res, 200, { questions: items });
->>>>>>> 498634393467c4a6e8ff12620418dc4eb677462d
   }
 
   if (method === 'POST' && pathname === '/api/tests') {
@@ -1260,7 +1064,6 @@ async function handleApi(req, res, pathname, ip) {
     return send(res, 200, gradeAnswer(m[1], await readJson(req)));
   }
 
-<<<<<<< HEAD
   if ((m = pathname.match(/^\/api\/d\/([\w-]{20,})\/delete$/)) && method === 'POST') {
     return send(res, 200, deleteTest(m[1], await readJson(req)));
   }
@@ -1270,13 +1073,10 @@ async function handleApi(req, res, pathname, ip) {
     return send(res, 200, await suggestRound2(m[1]));
   }
 
-=======
->>>>>>> 498634393467c4a6e8ff12620418dc4eb677462d
   throw new HttpError(404, 'Unknown endpoint.');
 }
 
 const server = http.createServer(async (req, res) => {
-<<<<<<< HEAD
   const ip = clientIp(req);
   try {
     const { pathname } = new URL(req.url, 'http://x');
@@ -1284,11 +1084,6 @@ const server = http.createServer(async (req, res) => {
     // private-ish pages and the API should never be indexed
     if (/^\/(t|r|d)\//.test(pathname) || pathname.startsWith('/api/')) res.setHeader('X-Robots-Tag', 'noindex, nofollow');
     if (TRUST_PROXY && req.headers['x-forwarded-proto'] === 'https') res.setHeader('Strict-Transport-Security', 'max-age=15552000');
-=======
-  const ip = req.socket.remoteAddress || 'unknown';
-  try {
-    const { pathname } = new URL(req.url, 'http://x');
->>>>>>> 498634393467c4a6e8ff12620418dc4eb677462d
     if (pathname.startsWith('/api/')) return await handleApi(req, res, pathname, ip);
     if (req.method !== 'GET' && req.method !== 'HEAD') throw new HttpError(405, 'Method not allowed.');
     return serveStatic(req, res, decodeURIComponent(pathname));
@@ -1300,7 +1095,6 @@ const server = http.createServer(async (req, res) => {
 });
 
 if (require.main === module) {
-<<<<<<< HEAD
   server.listen(PORT, () => {
     const purged = purgeInactive();
     if (purged) console.log(`Removed ${purged} inactive test(s) older than ${RETENTION_DAYS} days.`);
@@ -1315,9 +1109,3 @@ if (require.main === module) {
 }
 
 module.exports = { server, tierFor, grade, purgeInactive };
-=======
-  server.listen(PORT, () => console.log(`Whimsi Quiz running at http://localhost:${PORT}`));
-}
-
-module.exports = { server, tierFor, grade };
->>>>>>> 498634393467c4a6e8ff12620418dc4eb677462d

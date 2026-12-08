@@ -45,7 +45,6 @@ const BANK = [
   Q('f23', 'friend', 'mc', "What's your love language?", "What's {name}'s love language?", ['Words of affirmation', 'Quality time', 'Gifts', 'Acts of service', 'Hugs'], 'personality'),
   Q('f24', 'friend', 'text', "What's your most-used emoji?", "What's {name}'s most-used emoji?", null, 'fun'),
 
-<<<<<<< HEAD
   // ---------- extra friendship questions (used for Round 2 and swaps) ----------
   Q('f25', 'friend', 'mc', "What's your ideal rainy day?", "What's {name}'s ideal rainy day?", ['Staying in with a movie', 'Chai and a long chat', 'Going for a walk anyway', 'Napping', 'Cooking something warm'], 'fun'),
   Q('f26', 'friend', 'tot', 'Do you prefer surprises or plans?', 'Does {name} prefer surprises or plans?', ['Surprises', 'Plans'], 'personality'),
@@ -58,8 +57,6 @@ const BANK = [
   Q('f33', 'friend', 'tot', 'A quiet night in or a big night out?', 'Does {name} pick a quiet night in or a big night out?', ['Quiet night in', 'Big night out'], 'habits'),
   Q('f34', 'friend', 'mc', 'What would you love to learn next?', 'What would {name} love to learn next?', ['A language', 'An instrument', 'Cooking', 'Coding', 'Photography'], 'future'),
 
-=======
->>>>>>> 498634393467c4a6e8ff12620418dc4eb677462d
   // ---------- couple ----------
   Q('c01', 'couple', 'mc', "What's your ideal date night?", "What's {name}'s ideal date night?", ['Dinner out', 'Movie at home', 'A long drive', 'An adventure activity', 'Cooking together'], 'romance'),
   Q('c02', 'couple', 'mc', "What's your love language?", "What's {name}'s love language?", ['Words of affirmation', 'Quality time', 'Gifts', 'Acts of service', 'Hugs'], 'romance'),
@@ -85,7 +82,6 @@ const BANK = [
   Q('c22', 'couple', 'mc', "What's your idea of a perfect anniversary?", "What's {name}'s idea of a perfect anniversary?", ['A fancy dinner', 'A quiet staycation', 'A trip', 'Gifts and cake', 'Going back to where it started'], 'romance'),
   Q('c23', 'couple', 'tot', 'Are you more of a texter or a caller in a relationship?', 'Is {name} more of a texter or a caller in a relationship?', ['Texter', 'Caller'], 'habits'),
   Q('c24', 'couple', 'mc', 'What are you like when you are hangry?', 'What is {name} like when hangry?', ['Silent', 'Snappy', 'Dramatic', 'Jokes it off', 'Totally fine'], 'food'),
-<<<<<<< HEAD
   // ---------- extra couple questions ----------
   Q('c25', 'couple', 'mc', 'What makes you feel most appreciated?', 'What makes {name} feel most appreciated?', ['A heartfelt compliment', 'Help with chores', 'Undivided attention', 'A thoughtful gift', 'A surprise plan'], 'romance'),
   Q('c26', 'couple', 'tot', 'Morning cuddles or late night talks?', 'Does {name} pick morning cuddles or late night talks?', ['Morning cuddles', 'Late night talks'], 'romance'),
@@ -97,8 +93,6 @@ const BANK = [
   Q('c32', 'couple', 'tot', 'Cook together or order in?', 'Would {name} rather cook together or order in?', ['Cook together', 'Order in'], 'food'),
   Q('c33', 'couple', 'mc', 'What do you value most in a long-term partner?', 'What does {name} value most in a long-term partner?', ['Trust', 'Humor', 'Ambition', 'Kindness', 'Shared goals'], 'personality'),
   Q('c34', 'couple', 'text', 'Where do you imagine us in five years?', 'Where does {name} imagine you two in five years?', null, 'future'),
-=======
->>>>>>> 498634393467c4a6e8ff12620418dc4eb677462d
 ];
 
 const BANK_BY_ID = new Map(BANK.map((b) => [b.id, b]));
