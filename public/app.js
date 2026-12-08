@@ -4,6 +4,20 @@
 // No emoji anywhere: decoration comes from the drawn stickers in stickers.js.
 
 const app = document.getElementById('app');
+
+// Vercel Web Analytics (cookieless page counts). Share, result and dashboard links carry secrets,
+// so every URL is cut down to a pattern before it leaves the browser, and query strings are dropped.
+window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+function analyticsPath(pathname) {
+  return pathname
+    .replace(/^\/t\/[^/]+/, '/t/[test]')
+    .replace(/^\/r\/[^/]+/, '/r/[result]')
+    .replace(/^\/d\/[^/]+/, '/d/[dashboard]');
+}
+window.va('beforeSend', (event) => {
+  const u = new URL(event.url);
+  return { ...event, url: u.origin + analyticsPath(u.pathname) };
+});
 const { sticker } = window.WhimsiStickers;
 
 // ---------- tiny helpers ----------
@@ -1152,6 +1166,8 @@ async function renderPrivacy() {
         section('What Whimsi keeps',
           'The first names you type, the questions, your answers, everyone\'s guesses and the scores. There are no accounts, no emails and no phone numbers.',
           'Your IP address is held in memory for a short while to slow down spam. It is not saved with your test. Whoever hosts this site may keep their own server logs.'),
+        section('Visitor counts',
+          'Whimsi uses Vercel Web Analytics to count page views and visitors. It sets no cookies and does not identify you. Links to tests, results and dashboards are trimmed to their type before they are counted, so the private part of a link is never sent.'),
         section('Who can see what',
           'The share link shows the questions and the creator\'s first name, never the answers. A result link shows one guesser\'s breakdown, including the right answers. The private dashboard link shows everything about a test, so treat it like a password.'),
         section('Anonymous totals',
