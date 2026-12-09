@@ -1,6 +1,58 @@
 # Whimsi
 
+**How well do your friends really know you?** Answer a few questions about yourself, share one link, and see who knows you best.
+
 A friendship / couple test game. A creator answers questions about themselves and shares a link; friends or partners guess their answers. Everyone gets a score tier, and the creator gets a private dashboard with a leaderboard, analytics and a Round 2 built from how people did. Two people can also go head to head and find out who knows whom better.
+
+[![Live demo](https://img.shields.io/badge/live-playwhimsi.vercel.app-ec6aa6?style=flat)](https://playwhimsi.vercel.app)
+![Node](https://img.shields.io/badge/Node-22-339933?logo=node.js&logoColor=white)
+![Postgres](https://img.shields.io/badge/Postgres-pg-4169e1?logo=postgresql&logoColor=white)
+![Vanilla JS](https://img.shields.io/badge/frontend-vanilla%20JS-f7df1e?logo=javascript&logoColor=black)
+![Dependencies](https://img.shields.io/badge/npm%20dependencies-1-success)
+![Languages](https://img.shields.io/badge/languages-9-blueviolet)
+[![Stars](https://img.shields.io/github/stars/anshika-sharma-ya/whimsi-quiz?style=flat)](https://github.com/anshika-sharma-ya/whimsi-quiz/stargazers)
+
+## Preview
+
+**Try it live: [playwhimsi.vercel.app](https://playwhimsi.vercel.app)**
+
+[![Whimsi home page](docs/screenshots/home.png)](https://playwhimsi.vercel.app)
+
+| A guesser's result | The creator's private dashboard |
+| --- | --- |
+| ![Result page with score and per-question receipts](docs/screenshots/result.png) | ![Dashboard with stats, winner and insights](docs/screenshots/dashboard.png) |
+
+<p align="center"><img src="docs/screenshots/mobile.png" alt="Whimsi result page on a phone" width="280"></p>
+
+<sub>Screenshots are from a local run with a demo test (creator "Maya", 6 guessers), not real user data.</sub>
+
+## At a glance
+
+| | |
+| --- | --- |
+| Users | 130k+ users and 500k+ views on X (as listed on the [portfolio](https://ansy-portfolio.vercel.app)) |
+| Starter questions | 68 (34 per mode: friendship and couple), tagged by topic |
+| Question types | 5: multiple choice, this-or-that, true/false, 1-10 scale, short answer |
+| Languages | 9: English, Hindi, Spanish, Portuguese, French, Indonesian, Turkish, Japanese, Korean |
+| npm dependencies | 1 (`pg`) |
+| Accounts needed | 0 |
+| Code | about 3,400 lines: server, single-page app, stickers, share cards, styles |
+| Checks | `smoke-test.js` runs a full create → guess → grade → Round 2 → head-to-head → delete flow against a live server |
+
+## What Whimsi does differently
+
+| | Common approach | Whimsi |
+| --- | --- | --- |
+| Sign-up | An account to save or see results | None. The creator gets a private 192-bit dashboard link |
+| After the quiz | A score and a leaderboard | Analytics per topic and per question, plain-language insights, and a **Round 2** built from what people got wrong |
+| AI use | None, or the raw answers are sent to a model | Optional. Claude gets **aggregate stats only**; names and typed answers never leave the server, and every AI question is re-validated like a user's |
+| Short answers | Exact match or not allowed | Near-equal answers auto-match; the rest wait for the creator to rule |
+| Two-way play | One direction | **Head to head**: a guesser replies with their own test and both see who knows whom better |
+| Privacy | Left to defaults | `noindex` on private pages, one-click delete, auto-delete after `RETENTION_DAYS` (default 365) |
+| Weight | A frontend framework and a build step | Vanilla JS, one npm dependency, strict CSP, no inline scripts |
+| Look | Emoji and stock art | Every decoration is a hand-drawn SVG sticker (`public/stickers.js`) |
+
+## Run it
 
 No accounts. One npm dependency (`pg`). Needs **Node 22** and a Postgres database (`DATABASE_URL`). Works on phone, tablet and laptop. No emoji anywhere: all decoration is drawn SVG stickers (`public/stickers.js`).
 
@@ -8,6 +60,7 @@ No accounts. One npm dependency (`pg`). Needs **Node 22** and a Postgres databas
 npm install
 DATABASE_URL=postgres://... npm start  # http://localhost:3000
 ANTHROPIC_API_KEY=sk-... npm start     # Claude-written Round 2 questions
+node smoke-test.js http://localhost:3000  # end-to-end check
 ```
 
 Putting it online (Docker, HTTPS, backups, checklist): see **DEPLOY.md**.
