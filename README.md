@@ -22,7 +22,11 @@ A friendship / couple test game. A creator answers questions about themselves an
 | --- | --- |
 | ![Result page with score and per-question receipts](docs/screenshots/result.png) | ![Dashboard with stats, winner and insights](docs/screenshots/dashboard.png) |
 
-<p align="center"><img src="docs/screenshots/mobile.png" alt="Whimsi result page on a phone" width="280"></p>
+<p align="center">
+  <img src="docs/screenshots/mobile.png" alt="Whimsi result page on a phone" width="260">
+  &nbsp;&nbsp;
+  <img src="docs/screenshots/mobile-dashboard.png" alt="Creator dashboard on a phone" width="260">
+</p>
 
 <sub>Screenshots are from a local run with a demo test (creator "Maya", 6 guessers), not real user data.</sub>
 
